@@ -3437,350 +3437,350 @@
   ],
   "ふたりでどっち": [
    {
-    "question": "頭がいいのは？",
+    "question": "どっちが頭がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "面白いのは？",
+    "question": "どっちが面白い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よく笑うのは？",
+    "question": "どっちがよく笑う？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よく食べるのは？",
+    "question": "どっちがよく食べる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "早起きなのは？",
+    "question": "どっちが早起き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "歌がうまいのは？",
+    "question": "どっちが歌がうまい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "足が速いのは？",
+    "question": "どっちが足が速い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "絵が上手なのは？",
+    "question": "どっちが絵が上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ゲームが強いのは？",
+    "question": "どっちがゲームが強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "物知りなのは？",
+    "question": "どっちが物知り？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "おしゃれなのは？",
+    "question": "どっちがおしゃれ？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "記憶力がいいのは？",
+    "question": "どっちが記憶力がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "運がいいのは？",
+    "question": "どっちが運がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "じゃんけんが強いのは？",
+    "question": "どっちがじゃんけんが強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よくしゃべるのは？",
+    "question": "どっちがよくしゃべる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "声が大きいのは？",
+    "question": "どっちが声が大きい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "食べるのが速いのは？",
+    "question": "どっちが食べるのが速い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寒がりなのは？",
+    "question": "どっちが寒がり？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "暑がりなのは？",
+    "question": "どっちが暑がり？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "甘いもの好きなのは？",
+    "question": "どっちが甘いもの好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "辛いもの好きなのは？",
+    "question": "どっちが辛いもの好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "きれい好きなのは？",
+    "question": "どっちがきれい好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "方向感覚がいいのは？",
+    "question": "どっちが方向感覚がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "人の名前を覚えるのが得意なのは？",
+    "question": "どっちが人の名前を覚えるのが得意？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "スマホを見てる時間が長いのは？",
+    "question": "どっちがスマホを見てる時間が長い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "写真を撮るのが好きなのは？",
+    "question": "どっちが写真を撮るのが好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "虫が苦手なのは？",
+    "question": "どっちが虫が苦手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "高いところが苦手なのは？",
+    "question": "どっちが高いところが苦手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "カラオケが好きなのは？",
+    "question": "どっちがカラオケが好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "運動が得意なのは？",
+    "question": "どっちが運動が得意？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "料理が得意なのは？",
+    "question": "どっちが料理が得意？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "字がきれいなのは？",
+    "question": "どっちが字がきれい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よく物をなくすのは？",
+    "question": "どっちがよく物をなくす？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "笑い上戸なのは？",
+    "question": "どっちが笑い上戸？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寝つきがいいのは？",
+    "question": "どっちが寝つきがいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寝起きがいいのは？",
+    "question": "どっちが寝起きがいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よく寝るのは？",
+    "question": "どっちがよく寝る？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "お風呂が長いのは？",
+    "question": "どっちがお風呂が長い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "歩くのが速いのは？",
+    "question": "どっちが歩くのが速い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "犬っぽいのは？",
+    "question": "どっちが犬っぽい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "猫っぽいのは？",
+    "question": "どっちが猫っぽい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "インドア派なのは？",
+    "question": "どっちがインドア派？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "アウトドア派なのは？",
+    "question": "どっちがアウトドア派？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "コーヒー党なのは？",
+    "question": "どっちがコーヒー党？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "よく道に迷うのは？",
+    "question": "どっちがよく道に迷う？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ダジャレを言うのは？",
+    "question": "どっちがダジャレを言う？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "スタンプをよく使うのは？",
+    "question": "どっちがスタンプをよく使う？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "人混みが苦手なのは？",
+    "question": "どっちが人混みが苦手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "お酒が強いのは？",
+    "question": "どっちがお酒が強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寝相が悪いのは？",
+    "question": "どっちが寝相が悪い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
@@ -7049,350 +7049,350 @@
   ],
   "ふたりでどっち": [
    {
-    "question": "せっかちなのは？",
+    "question": "どっちがせっかち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "マイペースなのは？",
+    "question": "どっちがマイペース？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "面倒くさがりなのは？",
+    "question": "どっちが面倒くさがり？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "心配性なのは？",
+    "question": "どっちが心配性？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "楽観的なのは？",
+    "question": "どっちが楽観的？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "怒りっぽいのは？",
+    "question": "どっちが怒りっぽい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "泣き虫なのは？",
+    "question": "どっちが泣き虫？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "甘えん坊なのは？",
+    "question": "どっちが甘えん坊？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "負けず嫌いなのは？",
+    "question": "どっちが負けず嫌い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寂しがりなのは？",
+    "question": "どっちが寂しがり？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "財布のヒモが固いのは？",
+    "question": "どっちが財布のヒモが固い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "衝動買いしがちなのは？",
+    "question": "どっちが衝動買いしがち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "計画を立てるのは？",
+    "question": "どっちが計画を立てる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "行き当たりばったりなのは？",
+    "question": "どっちが行き当たりばったり？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "片付け上手なのは？",
+    "question": "どっちが片付け上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "部屋が散らかりがちなのは？",
+    "question": "どっちが部屋が散らかりがち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "運転が上手なのは？",
+    "question": "どっちが運転が上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "道案内が得意なのは？",
+    "question": "どっちが道案内が得意？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "約束の時間に遅れがちなのは？",
+    "question": "どっちが約束の時間に遅れがち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "連絡がマメなのは？",
+    "question": "どっちが連絡がマメ？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "聞き上手なのは？",
+    "question": "どっちが聞き上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "話し上手なのは？",
+    "question": "どっちが話し上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "褒め上手なのは？",
+    "question": "どっちが褒め上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "先に謝るのは？",
+    "question": "どっちが先に謝る？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "先に折れるのは？",
+    "question": "どっちが先に折れる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "気が利くのは？",
+    "question": "どっちが気が利く？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "決断が早いのは？",
+    "question": "どっちが決断が早い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "優柔不断なのは？",
+    "question": "どっちが優柔不断？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "人見知りなのは？",
+    "question": "どっちが人見知り？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "誰とでもすぐ仲良くなるのは？",
+    "question": "どっちが誰とでもすぐ仲良くなる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "サプライズをするのは？",
+    "question": "どっちがサプライズをする？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "感動しやすいのは？",
+    "question": "どっちが感動しやすい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "おっちょこちょいなのは？",
+    "question": "どっちがおっちょこちょい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "しっかり者なのは？",
+    "question": "どっちがしっかり者？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "天然なのは？",
+    "question": "どっちが天然？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ツッコミ役なのは？",
+    "question": "どっちがツッコミ役？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ボケ役なのは？",
+    "question": "どっちがボケ役？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "流行に敏感なのは？",
+    "question": "どっちが流行に敏感？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "こだわりが強いのは？",
+    "question": "どっちがこだわりが強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "大雑把なのは？",
+    "question": "どっちが大雑把？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "几帳面なのは？",
+    "question": "どっちが几帳面？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "やきもち焼きなのは？",
+    "question": "どっちがやきもち焼き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寝坊しがちなのは？",
+    "question": "どっちが寝坊しがち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "時間にルーズなのは？",
+    "question": "どっちが時間にルーズ？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "節約上手なのは？",
+    "question": "どっちが節約上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "気前がいいのは？",
+    "question": "どっちが気前がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "口が達者なのは？",
+    "question": "どっちが口が達者？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "先延ばしにしがちなのは？",
+    "question": "どっちが先延ばしにしがち？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "面倒見がいいのは？",
+    "question": "どっちが面倒見がいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ノリがいいのは？",
+    "question": "どっちがノリがいい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
@@ -10886,350 +10886,350 @@
   ],
   "ふたりでどっち": [
    {
-    "question": "我慢強いのは？",
+    "question": "どっちが我慢強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "本音を言えるのは？",
+    "question": "どっちが本音を言える？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "嫉妬深いのは？",
+    "question": "どっちが嫉妬深い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "立ち直りが早いのは？",
+    "question": "どっちが立ち直りが早い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "秘密を守れるのは？",
+    "question": "どっちが秘密を守れる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "感情を顔に出すのは？",
+    "question": "どっちが感情を顔に出す？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "プレッシャーに強いのは？",
+    "question": "どっちがプレッシャーに強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "思いやりがあるのは？",
+    "question": "どっちが思いやりがある？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "行動力があるのは？",
+    "question": "どっちが行動力がある？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "現実的なのは？",
+    "question": "どっちが現実的？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "ロマンチストなのは？",
+    "question": "どっちがロマンチスト？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "甘え上手なのは？",
+    "question": "どっちが甘え上手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "嘘が下手なのは？",
+    "question": "どっちが嘘が下手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "寂しさを隠すのは？",
+    "question": "どっちが寂しさを隠す？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "人に頼るのが苦手なのは？",
+    "question": "どっちが人に頼るのが苦手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "弱音を吐けるのは？",
+    "question": "どっちが弱音を吐ける？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "空気を読むのは？",
+    "question": "どっちが空気を読む？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "自分に厳しいのは？",
+    "question": "どっちが自分に厳しい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "相手に尽くすのは？",
+    "question": "どっちが相手に尽くす？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "先のことを考えるのは？",
+    "question": "どっちが先のことを考える？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "過去を引きずるのは？",
+    "question": "どっちが過去を引きずる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "切り替えが早いのは？",
+    "question": "どっちが切り替えが早い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "怒ると黙るのは？",
+    "question": "どっちが怒ると黙る？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "怒ると口数が増えるのは？",
+    "question": "どっちが怒ると口数が増える？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "根に持つタイプなのは？",
+    "question": "どっちが根に持つタイプ？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "すぐ許せるのは？",
+    "question": "どっちがすぐ許せる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "感情より論理で動くのは？",
+    "question": "どっちが感情より論理で動く？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "直感で動くのは？",
+    "question": "どっちが直感で動く？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "リーダー気質なのは？",
+    "question": "どっちがリーダー気質？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "サポート役が向いてるのは？",
+    "question": "どっちがサポート役が向いてる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "完璧主義なのは？",
+    "question": "どっちが完璧主義？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "慎重派なのは？",
+    "question": "どっちが慎重派？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "冒険心があるのは？",
+    "question": "どっちが冒険心がある？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "安定志向なのは？",
+    "question": "どっちが安定志向？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "人の輪の中心になるのは？",
+    "question": "どっちが人の輪の中心になる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "一人の時間が好きなのは？",
+    "question": "どっちが一人の時間が好き？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "感謝を言葉にするのは？",
+    "question": "どっちが感謝を言葉にする？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "謝るのが苦手なのは？",
+    "question": "どっちが謝るのが苦手？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "涙を見せないのは？",
+    "question": "どっちが涙を見せない？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "悩みを抱え込むのは？",
+    "question": "どっちが悩みを抱え込む？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "相談するのが得意なのは？",
+    "question": "どっちが相談するのが得意？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "決めたら曲げないのは？",
+    "question": "どっちが決めたら曲げない？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "流されやすいのは？",
+    "question": "どっちが流されやすい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "まわりに気を遣いすぎるのは？",
+    "question": "どっちがまわりに気を遣いすぎる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "自分の意見をはっきり言うのは？",
+    "question": "どっちが自分の意見をはっきり言う？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "傷つきやすいのは？",
+    "question": "どっちが傷つきやすい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "打たれ強いのは？",
+    "question": "どっちが打たれ強い？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "熱しやすく冷めやすいのは？",
+    "question": "どっちが熱しやすく冷めやすい？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "一途なのは？",
+    "question": "どっちが一途？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
     ]
    },
    {
-    "question": "将来の計画を立てるのは？",
+    "question": "どっちが将来の計画を立てる？",
     "choices": [
      "__PLAYER_A__",
      "__PLAYER_B__"
