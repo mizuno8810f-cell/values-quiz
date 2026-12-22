@@ -221,7 +221,7 @@ function getPool(mode, category) {
   if (category === "なんでも") {
     const seen = new Set(), out = [];
     Object.keys(md).forEach((cat) => {
-      if (cat === CAT_SPICY) return; // エッチ系は「なんでも」に混ぜない
+      if (cat === CAT_SPICY || cat === CAT_WHICH) return; // エッチ系と「ふたりでどっち」は「なんでも」に混ぜない
       (md[cat] || []).forEach((q) => {
         if (!seen.has(q.question)) { seen.add(q.question); out.push(q); }
       });
@@ -626,7 +626,7 @@ export default function App() {
   };
   const goHome = () => {
     setPhase("home"); setQuestions([]); setDeck([]); setCardIdx(0); setTitleTaps(0);
-    setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => (c === CAT_SPICY ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
+    setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => ((c === CAT_SPICY || c === CAT_WHICH) ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
     setQA(null); setQB(null); setOwnA(null); setOwnB(null); setOptsForA(null); setOptsForB(null); setGuessA(null); setGuessB(null);
   };
   // ホームのタイトルを5回タップで統計画面（隠し）
@@ -805,7 +805,7 @@ export default function App() {
           </div>
           <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>カテゴリ{spicyUnlocked ? " 🔓" : ""}</div>
           <div className="flex flex-wrap gap-2">
-            {(spicyUnlocked ? [...CATEGORIES, CAT_SPICY] : CATEGORIES).map((c) => {
+            {((phase === "cardsSetup" ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
               const on = category === c;
               return (
                 <button key={c} onClick={() => {
@@ -859,7 +859,7 @@ export default function App() {
           </div>
           <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>カテゴリ{spicyUnlocked ? " 🔓" : ""}</div>
           <div className="flex flex-wrap gap-2">
-            {(spicyUnlocked ? [...CATEGORIES, CAT_SPICY] : CATEGORIES).map((c) => {
+            {((phase === "cardsSetup" ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
               const on = category === c;
               return (
                 <button key={c} onClick={() => {
