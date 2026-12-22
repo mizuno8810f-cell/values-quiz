@@ -3434,6 +3434,358 @@
      "きっかけは別"
     ]
    }
+  ],
+  "ふたりでどっち": [
+   {
+    "question": "頭がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "面白いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よく笑うのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よく食べるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "早起きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "歌がうまいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "足が速いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "絵が上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ゲームが強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "物知りなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "おしゃれなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "記憶力がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "運がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "じゃんけんが強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よくしゃべるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "声が大きいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "食べるのが速いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寒がりなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "暑がりなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "甘いもの好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "辛いもの好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "きれい好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "方向感覚がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "人の名前を覚えるのが得意なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "スマホを見てる時間が長いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "写真を撮るのが好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "虫が苦手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "高いところが苦手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "カラオケが好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "運動が得意なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "料理が得意なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "字がきれいなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よく物をなくすのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "笑い上戸なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寝つきがいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寝起きがいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よく寝るのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "お風呂が長いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "歩くのが速いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "犬っぽいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "猫っぽいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "インドア派なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "アウトドア派なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "コーヒー党なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "よく道に迷うのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ダジャレを言うのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "スタンプをよく使うのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "人混みが苦手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "お酒が強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寝相が悪いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   }
   ]
  },
  "normal": {
@@ -6692,6 +7044,358 @@
      "雰囲気",
      "一体感",
      "相手の反応"
+    ]
+   }
+  ],
+  "ふたりでどっち": [
+   {
+    "question": "せっかちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "マイペースなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "面倒くさがりなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "心配性なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "楽観的なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "怒りっぽいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "泣き虫なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "甘えん坊なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "負けず嫌いなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寂しがりなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "財布のヒモが固いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "衝動買いしがちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "計画を立てるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "行き当たりばったりなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "片付け上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "部屋が散らかりがちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "運転が上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "道案内が得意なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "約束の時間に遅れがちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "連絡がマメなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "聞き上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "話し上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "褒め上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "先に謝るのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "先に折れるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "気が利くのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "決断が早いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "優柔不断なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "人見知りなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "誰とでもすぐ仲良くなるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "サプライズをするのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "感動しやすいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "おっちょこちょいなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "しっかり者なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "天然なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ツッコミ役なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ボケ役なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "流行に敏感なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "こだわりが強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "大雑把なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "几帳面なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "やきもち焼きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寝坊しがちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "時間にルーズなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "節約上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "気前がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "口が達者なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "先延ばしにしがちなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "面倒見がいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ノリがいいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
     ]
    }
   ]
@@ -10177,6 +10881,358 @@
      "好き",
      "軽くなら",
      "苦手"
+    ]
+   }
+  ],
+  "ふたりでどっち": [
+   {
+    "question": "我慢強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "本音を言えるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "嫉妬深いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "立ち直りが早いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "秘密を守れるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "感情を顔に出すのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "プレッシャーに強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "思いやりがあるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "行動力があるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "現実的なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "ロマンチストなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "甘え上手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "嘘が下手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "寂しさを隠すのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "人に頼るのが苦手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "弱音を吐けるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "空気を読むのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "自分に厳しいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "相手に尽くすのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "先のことを考えるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "過去を引きずるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "切り替えが早いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "怒ると黙るのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "怒ると口数が増えるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "根に持つタイプなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "すぐ許せるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "感情より論理で動くのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "直感で動くのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "リーダー気質なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "サポート役が向いてるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "完璧主義なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "慎重派なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "冒険心があるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "安定志向なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "人の輪の中心になるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "一人の時間が好きなのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "感謝を言葉にするのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "謝るのが苦手なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "涙を見せないのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "悩みを抱え込むのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "相談するのが得意なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "決めたら曲げないのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "流されやすいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "まわりに気を遣いすぎるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "自分の意見をはっきり言うのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "傷つきやすいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "打たれ強いのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "熱しやすく冷めやすいのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "一途なのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
+    ]
+   },
+   {
+    "question": "将来の計画を立てるのは？",
+    "choices": [
+     "__PLAYER_A__",
+     "__PLAYER_B__"
     ]
    }
   ]
