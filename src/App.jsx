@@ -120,73 +120,129 @@ function applyWhich(q, a, b) {
 }
 
 // ─── 結果の総評（ルールベース・回答内容で変化）───────────────
-// 帯ごとの見出し＋実際の回答を引用した一言＋締め、を回答内容から作るシードで選ぶ。
-// 同じ結果なら毎回同じ総評（安定）、回答が変われば見出しも引用も変わる。
+// 帯ごとの見出し＋「この質問が同じ/違う＝こういう意味」という解釈（質問のテーマ＝カテゴリで出し分け）＋締め。
+// 解釈はカテゴリ(グループ)ごとのテンプレ。質問文は引用するので具体性も保つ。シードは回答内容から作る。
 function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; } return Math.abs(h); }
 function pickFrom(seed, arr) { return arr[seed % arr.length]; }
+
+// 質問文 → グループ(＝カテゴリ)。BANK から一度だけ作る。
+const QUESTION_GROUP = (() => {
+  const m = {};
+  try {
+    for (const d of Object.keys(BANK)) {
+      for (const cat of Object.keys(BANK[d])) {
+        for (const q of BANK[d][cat]) { if (!(q.question in m)) m[q.question] = cat; }
+      }
+    }
+  } catch (e) {}
+  return m;
+})();
+
+// グループごとの「同じだった意味」「違った意味」テンプレ（{q}=質問文）
+const GROUP_TEMPLATES = {
+  "食べ物・グルメ": {
+    same: ["「{q}」がそろうってことは、食の好みはばっちり。外食もお取り寄せも揉めなさそう。", "「{q}」が同じなら、一緒のごはんがもっと楽しくなるね。"],
+    diff: ["「{q}」が分かれたのは、食の好みの違い。お互いの“推し”を紹介し合うと新発見がありそう。", "「{q}」で割れたぶん、行くお店の幅が広がるってこと。"],
+  },
+  "旅行・おでかけ": {
+    same: ["「{q}」が同じなら、お出かけプランで揉めずに楽しめそう。", "「{q}」がそろうのは、休日の相性がいいサイン。"],
+    diff: ["「{q}」が分かれたのは、交互に相手の“行きたい”を叶えると◎。", "「{q}」の違いは、旅の引き出しが二人ぶんあるってこと。"],
+  },
+  "恋愛・関係": {
+    same: ["「{q}」が同じなのは、安心できる関係のベースになりそう。", "「{q}」がそろうのは、心地よくいられる相性。"],
+    diff: ["「{q}」が分かれたところは、早めに気持ちを言葉にするとすれ違いにくいよ。", "「{q}」の違いは、相手の“うれしい”を知るチャンス。"],
+  },
+  "性格・価値観": {
+    same: ["「{q}」が同じなのは、長く一緒にいてもラクでいられるサイン。", "「{q}」がそろうと、気持ちを察し合いやすそう。"],
+    diff: ["「{q}」が分かれたのは、ぶつかりどころでもあり、補い合えるところでもある。", "「{q}」の違いは、“そう考えるんだ”と知るだけで優しくなれる。"],
+  },
+  "趣味・エンタメ": {
+    same: ["「{q}」が合うと、一緒に楽しめる時間が増えるね。", "「{q}」が同じなのは、休日の過ごし方がかみ合うサイン。"],
+    diff: ["「{q}」が違うのは、相手の世界を教えてもらえるってこと。", "「{q}」の違いは、一緒に新ジャンルを開拓するチャンス。"],
+  },
+  "仕事・お金": {
+    same: ["「{q}」がそろうのは、将来設計で揉めにくい強み。", "「{q}」が同じなのは、長い目で見て大きな安心。"],
+    diff: ["「{q}」が分かれたところは、大きな出費の前に一度話しておくと安心。", "「{q}」の違いは、お互いの優先順位を確かめ合ういい機会。"],
+  },
+  "究極の2択": {
+    same: ["究極の2択「{q}」まで同じなんて、感覚がかなり近い！", "「{q}」がそろうのは、とっさの判断が似てる証拠。"],
+    diff: ["「{q}」で分かれたのは、ちょっとした価値観の違い。理由を聞くと面白いよ。", "「{q}」が割れるのは、二人が別の視点を持ってる証拠。"],
+  },
+  "ふたりでどっち": {
+    same: ["「{q}」で同じ人を選んだのは、二人の見方が一致してる証拠。", "「{q}」の見立てがそろうのは、関係がよく見えてるサイン。"],
+    diff: ["「{q}」で選ぶ人が分かれたのは、自己イメージと相手の見方にギャップがあるのかも。話すと発見がありそう。", "「{q}」で割れたのは、お互いまだ知らない一面がある証拠。"],
+  },
+  "エッチ（大人向け）": {
+    same: ["「{q}」の好みが同じなのは、素直に伝え合えてる証拠。夜の相性もよさそう。", "「{q}」がそろうのは、二人のリズムが合ってるサイン。"],
+    diff: ["「{q}」が分かれたところは、恥ずかしがらず希望を伝え合うともっと良くなるかも。", "「{q}」の違いは、お互いの“好き”をすり合わせるチャンス。"],
+  },
+};
+const GROUP_FALLBACK = {
+  same: ["「{q}」が同じなのは、価値観が近い証拠。", "「{q}」がそろうのは、気が合うサイン。"],
+  diff: ["「{q}」が分かれたのは、お互いの個性。理由を聞くと面白いよ。", "「{q}」の違いは、新しい一面を知るきっかけ。"],
+};
+function interpLine(seed, q, kind) {
+  const g = GROUP_TEMPLATES[QUESTION_GROUP[q]] || GROUP_FALLBACK;
+  return pickFrom(seed, g[kind] || GROUP_FALLBACK[kind]).replace(/\{q\}/g, q);
+}
+
+const COMPARE_BANDS = [
+  { min: 90, heads: ["価値観、ほぼ双子級。", "ここまで揃うとちょっと運命かも。", "見事に同じ方向を向いてる二人。", "考え方がそっくり！", "阿吽の呼吸、できてます。", "ほぼ全部そろうなんてすごい。"] },
+  { min: 70, heads: ["大事なところはしっかり共通。", "似た者同士、でも個性もある。", "ベースの価値観はばっちり。", "安定感のある相性。", "だいたい同じ、ところどころスパイス。", "かなり気が合う二人。"] },
+  { min: 40, heads: ["似てるけど、違いもちゃんとある。", "バランス型。違いが刺激になりそう。", "半分は同じ、半分は新発見。", "ほどよいデコボコがちょうどいい。", "違いも含めて楽しめる二人。", "似てる・違うが半々の面白コンビ。"] },
+  { min: 20, heads: ["価値観はなかなかの個性派ぞろい。", "違いが多いぶん、話すと面白い。", "似てないけど、それも縁。", "正反対な場面が多めでスリリング。", "お互い知らない一面だらけ。", "ギャップ多めの二人。"] },
+  { min: 0, heads: ["まさかのほぼ全部違い！", "ここまで違うと逆に奇跡。", "正反対コンビ、話は尽きなさそう。", "全然違う二人、だから面白い。", "価値観は水と油…でも惹かれ合う？", "見事なまでのミスマッチ（褒め言葉）。"] },
+];
+const COMPARE_CLOSE = ["違うところこそ、二人の話のネタ。", "次はカテゴリを変えてまた比べてみて。", "この結果、二人で答え合わせしてみて。", "似てるとこも違うとこも、ぜんぶ個性。", "気になった答え、聞いてみよう。"];
 
 function compareReview(nameA, nameB, rows, pct) {
   const matches = rows.filter((r) => r.same);
   const diffs = rows.filter((r) => !r.same);
-  const seed = hashStr(rows.map((r) => (r.a || "") + "|" + (r.b || "")).join("/") + "#" + pct + "x" + rows.length);
-  const BANDS = [
-    { min: 90, heads: ["価値観、ほぼ双子級。", "ここまで揃うとちょっと運命かも。", "見事に同じ方向を向いてる二人。", "考え方がそっくり！", "阿吽の呼吸、できてます。", "ほぼ全部そろうなんてすごい。"] },
-    { min: 70, heads: ["大事なところはしっかり共通。", "似た者同士、でも個性もある。", "ベースの価値観はばっちり。", "安定感のある相性。", "だいたい同じ、ところどころスパイス。", "かなり気が合う二人。"] },
-    { min: 40, heads: ["似てるけど、違いもちゃんとある。", "バランス型。違いが刺激になりそう。", "半分は同じ、半分は新発見。", "ほどよいデコボコがちょうどいい。", "違いも含めて楽しめる二人。", "似てる・違うが半々の面白コンビ。"] },
-    { min: 20, heads: ["価値観はなかなかの個性派ぞろい。", "違いが多いぶん、話すと面白い。", "似てないけど、それも縁。", "正反対な場面が多めでスリリング。", "お互い知らない一面だらけ。", "ギャップ多めの二人。"] },
-    { min: 0, heads: ["まさかのほぼ全部違い！", "ここまで違うと逆に奇跡。", "正反対コンビ、話は尽きなさそう。", "全然違う二人、だから面白い。", "価値観は水と油…でも惹かれ合う？", "見事なまでのミスマッチ（褒め言葉）。"] },
-  ];
-  const band = BANDS.find((b) => pct >= b.min) || BANDS[BANDS.length - 1];
+  const seed = hashStr(rows.map((r) => (r.q || "") + "=" + (r.a || "") + "|" + (r.b || "")).join("/") + "#" + pct);
+  const band = COMPARE_BANDS.find((b) => pct >= b.min) || COMPARE_BANDS[COMPARE_BANDS.length - 1];
   const lines = [pickFrom(seed, band.heads)];
   if (diffs.length === 0) {
-    lines.push("なんと全問一致！ここまで揃うのはめったにないよ。");
+    lines.push("なんと全問一致！");
+    lines.push(interpLine(seed >> 1, matches[seed % matches.length].q, "same"));
   } else if (matches.length === 0) {
-    const d = diffs[seed % diffs.length];
-    lines.push(`「${d.q}」すら ${nameA}「${d.a}」／${nameB}「${d.b}」と割れる徹底ぶり。`);
+    lines.push(interpLine(seed >> 1, diffs[seed % diffs.length].q, "diff"));
   } else {
-    const m = matches[seed % matches.length];
-    const d = diffs[(seed >> 2) % diffs.length];
-    const mf = [
-      `「${m.q}」は二人そろって「${m.a}」。`,
-      `「${m.q}」はどっちも「${m.a}」で息ぴったり。`,
-      `「${m.q}」でまさかの一致、「${m.a}」！`,
-    ];
-    const df = [
-      `でも「${d.q}」は ${nameA}「${d.a}」／${nameB}「${d.b}」で分かれたね。`,
-      `一方「${d.q}」は ${nameA}「${d.a}」、${nameB}「${d.b}」とすれ違い。`,
-      `「${d.q}」は ${nameA}「${d.a}」派と ${nameB}「${d.b}」派に。`,
-    ];
-    lines.push(pickFrom(seed >> 1, mf) + pickFrom(seed >> 3, df));
+    lines.push(interpLine(seed >> 1, matches[seed % matches.length].q, "same"));
+    lines.push(interpLine(seed >> 3, diffs[(seed >> 2) % diffs.length].q, "diff"));
   }
-  const close = ["違うところこそ、二人の話のネタ。", "次はカテゴリを変えてまた比べてみて。", "この結果、二人で答え合わせしてみて。", "似てるとこも違うとこも、ぜんぶ個性。", "気になった答え、聞いてみよう。"];
-  lines.push(pickFrom(seed >> 4, close));
+  lines.push(pickFrom(seed >> 4, COMPARE_CLOSE));
   return lines;
 }
 
+const QUIZ_BANDS = [
+  { min: 90, heads: ["ほぼ心を読み合ってる名コンビ。", "ここまで当たるとテレパシー級。", "お互いを知り尽くしてる二人。", "見事な読み合い、大成功！", "さすがの理解度。", "ほぼ完ぺきに通じ合ってる。"] },
+  { min: 70, heads: ["かなりよく分かり合ってる。", "いい読み合い、相性よさそう。", "大事なところは外さない二人。", "理解度は高め、あと一歩で完ぺき。", "息の合ったやりとり。", "よく見てるなぁという結果。"] },
+  { min: 40, heads: ["半分は的中、半分は新発見。", "分かってるようで奥が深い二人。", "そこそこ読めてる、伸びしろあり。", "当たり外れが面白い結果に。", "これからもっと知っていこう。", "ほどよい手ごたえ。"] },
+  { min: 20, heads: ["意外とすれ違い多め…？", "まだまだ知らない一面だらけ。", "読みが外れて逆に新鮮。", "これは伸びしろしかない。", "お互い謎が多いみたい。", "当てるの、むずかしかったね。"] },
+  { min: 0, heads: ["まさかのノー的中…！", "見事にすれ違った二人。", "知ってるつもりが大誤算。", "これはこれで新発見だらけ。", "逆にここまで外すのもレア。", "伸びしろは無限大。"] },
+];
+const QUIZ_CLOSE = ["答え合わせ、盛り上がった？", "次は難易度を上げて再挑戦！", "外したところ、理由を聞いてみて。", "もう一回やれば、もっと分かり合えるはず。", "この調子でお互いを知っていこう。"];
+
 function quizReview(nameA, nameB, rows, scoreA, scoreB, pct) {
   const seed = hashStr(rows.map((r) => (r.aOwn || "") + (r.bOwn || "") + (r.aGuessB || "") + (r.bGuessA || "")).join("") + "#" + scoreA + "-" + scoreB);
-  const BANDS = [
-    { min: 90, heads: ["ほぼ心を読み合ってる名コンビ。", "ここまで当たるとテレパシー級。", "お互いを知り尽くしてる二人。", "見事な読み合い、大成功！", "さすがの理解度。", "ほぼ完ぺきに通じ合ってる。"] },
-    { min: 70, heads: ["かなりよく分かり合ってる。", "いい読み合い、相性よさそう。", "大事なところは外さない二人。", "理解度は高め、あと一歩で完ぺき。", "息の合ったやりとり。", "よく見てるなぁという結果。"] },
-    { min: 40, heads: ["半分は的中、半分は新発見。", "分かってるようで奥が深い二人。", "そこそこ読めてる、伸びしろあり。", "当たり外れが面白い結果に。", "これからもっと知っていこう。", "ほどよい手ごたえ。"] },
-    { min: 20, heads: ["意外とすれ違い多め…？", "まだまだ知らない一面だらけ。", "読みが外れて逆に新鮮。", "これは伸びしろしかない。", "お互い謎が多いみたい。", "当てるの、むずかしかったね。"] },
-    { min: 0, heads: ["まさかのノー的中…！", "見事にすれ違った二人。", "知ってるつもりが大誤算。", "これはこれで新発見だらけ。", "逆にここまで外すのもレア。", "伸びしろは無限大。"] },
-  ];
-  const band = BANDS.find((b) => pct >= b.min) || BANDS[BANDS.length - 1];
+  const band = QUIZ_BANDS.find((b) => pct >= b.min) || QUIZ_BANDS[QUIZ_BANDS.length - 1];
   const lines = [pickFrom(seed, band.heads)];
-  if (scoreA === scoreB) lines.push(`${nameA} も ${nameB} も、同じくらい相手を読めてた。`);
-  else { const more = scoreA > scoreB ? nameA : nameB, less = scoreA > scoreB ? nameB : nameA; lines.push(`どちらかというと ${more} の方が ${less} をよく分かってるみたい。`); }
+  // 二人の“本音”が同じ/違うことの意味（同じ質問に答えた行だけで比較）
+  const sameQ = rows.filter((r) => r.same);
+  const disagreed = sameQ.filter((r) => (r.aOwn || "") !== (r.bOwn || ""));
+  const agreed = sameQ.filter((r) => (r.aOwn || "") === (r.bOwn || ""));
+  let hasInterp = false;
+  if (disagreed.length) { lines.push(interpLine(seed >> 1, disagreed[seed % disagreed.length].qAq, "diff")); hasInterp = true; }
+  else if (agreed.length) { lines.push(interpLine(seed >> 1, agreed[seed % agreed.length].qAq, "same")); hasInterp = true; }
+  // 的中の一言（具体）
   const hits = rows.filter((r) => r.aRight || r.bRight);
   if (hits.length) {
     const h = hits[(seed >> 2) % hits.length];
-    if (h.aRight) lines.push(`「${h.qBq}」は ${nameA} が ${nameB} の「${h.bOwn}」をズバリ的中！`);
-    else lines.push(`「${h.qAq}」は ${nameB} が ${nameA} の「${h.aOwn}」を的中！`);
-  } else {
-    const r0 = rows[seed % rows.length];
-    lines.push(`「${r0.qAq}」など、今回はすれ違いが多めだったね。`);
+    const pre = hasInterp ? "しかも" : "";
+    if (h.aRight) lines.push(`${pre}「${h.qBq}」は ${nameA} が ${nameB} の「${h.bOwn}」をズバリ的中！`);
+    else lines.push(`${pre}「${h.qAq}」は ${nameB} が ${nameA} の「${h.aOwn}」を的中！`);
   }
-  const close = ["答え合わせ、盛り上がった？", "次は難易度を上げて再挑戦！", "外したところ、理由を聞いてみて。", "もう一回やれば、もっと分かり合えるはず。", "この調子でお互いを知っていこう。"];
-  lines.push(pickFrom(seed >> 4, close));
+  lines.push(pickFrom(seed >> 4, QUIZ_CLOSE));
   return lines;
 }
 
