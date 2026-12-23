@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes, eligibleTopics, scoreAdaptive } from "./compat";
+import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes, eligibleTopics, scoreAdaptive, adaptiveBranch } from "./compat";
 // 公開版: window.storage が無ければ localStorage で代替
 if (typeof window !== "undefined" && !window.storage) {
   window.storage = {
@@ -564,14 +564,14 @@ function Handoff({ tag, name, color, subtitle, onStart, bg, wrap }) {
 // 能動の担当はトピックごとに交代（p1,p2,p2,p1… の順で手渡し）。
 // adaptive は能動側の回答に応じて受動側の質問が変わる（一方向）。
 // onDone(ansP1, ansP2) を返す（各プレイヤーの、トピック1:1の回答）。
-function AltRound({ topics, nameA, nameB, onDone }) {
+function AltRound({ topics, nameA, nameB, onDone, interval = 1 }) {
   const [i, setI] = useState(0);
   const [step, setStep] = useState(0); // 0=能動の番 / 1=受動の番
   const [gate, setGate] = useState(true);
   const [ansP1, setAnsP1] = useState(() => topics.map(() => ""));
   const [ansP2, setAnsP2] = useState(() => topics.map(() => ""));
   const t = topics[i];
-  const activeIsP1 = (i % 2 === 0);              // トピックごとに能動を交代
+  const activeIsP1 = (Math.floor(i / Math.max(1, interval)) % 2 === 0); // interval問ごとに能動を交代
   const curIsP1 = step === 0 ? activeIsP1 : !activeIsP1; // いま答える人
   const color = curIsP1 ? C.a : C.b;
   const name = curIsP1 ? nameA : nameB;
@@ -581,7 +581,7 @@ function AltRound({ topics, nameA, nameB, onDone }) {
     if (t.kind === "adaptive") {
       if (step === 0) return t.item.qA;
       const aIdx = Math.max(0, t.item.qA.choices.indexOf(activeAns));
-      return t.item.qB[aIdx];
+      return t.item.qB[adaptiveBranch(aIdx)];
     }
     return { text: t.item.q, choices: t.item.choices };
   };
@@ -820,6 +820,9 @@ export default function App() {
   const [flipKey, setFlipKey] = useState(0); // カードをめくるたびに増やしてフリップ再生
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
+  const [compatN, setCompatN] = useState(7);       // 出題数（上級設定）
+  const [altInterval, setAltInterval] = useState(1); // 何問ごとに能動担当を交代（交互モード・上級設定）
+  const [showAdv, setShowAdv] = useState(false);   // 上級設定パネルの開閉
   const [themes, setThemes] = useState(() => THEMES.map((t) => t.key).filter((k) => k !== "night")); // 相性診断のテーマ（夜の相性は既定でOFF）
   const [cmpTopics, setCmpTopics] = useState(null); // 相性診断：出題トピック（single / adaptive）
   const [cmpActive, setCmpActive] = useState(null); // 各トピックの能動担当（"p1"/"p2"）。交互モードで交代
@@ -918,7 +921,7 @@ export default function App() {
   const tapTitle = () => setTitleTaps((n) => { const v = n + 1; if (v >= 5) { setPhase("stats"); return 0; } return v; });
 
   // ── 相性診断モード（厳選質問に二人が回答→回答ペアで相性を判定）──
-  const COMPAT_N = 7; // 1回の出題数
+  const COMPAT_N = compatN; // 1回の出題数（上級設定で変更可）
   const startCompare = () => {
     bumpPlay("compare");
     const spicyOn = relation === "love" && spicyUnlocked;
@@ -928,7 +931,7 @@ export default function App() {
     const allowGroups = groupsForThemes(picked.length ? picked : fallback);
     const topics = shuffle(eligibleTopics(relation, spicyOn, allowGroups)).slice(0, COMPAT_N);
     // 能動の担当：交互モードはトピックごとに p1/p2 を交代（A→B→B→A）。ひとりずつは p1 固定。
-    const active = topics.map((_, i) => (answerOrder === "alt" && i % 2 === 1) ? "p2" : "p1");
+    const active = topics.map((_, i) => (answerOrder === "alt" && Math.floor(i / altInterval) % 2 === 1) ? "p2" : "p1");
     // 能動側(p1 が能動のトピック)の A 用質問リスト（ひとりずつ用。p1 は全トピック能動）。
     const aList = topics.map((t) => (t.kind === "adaptive"
       ? { question: t.item.qA.text, choices: t.item.qA.choices }
@@ -941,7 +944,7 @@ export default function App() {
   const buildCmpBList = (topics, ansA) => topics.map((t, i) => {
     if (t.kind === "adaptive") {
       const aIdx = Math.max(0, t.item.qA.choices.indexOf(ansA[i]));
-      const br = t.item.qB[aIdx];
+      const br = t.item.qB[adaptiveBranch(aIdx)];
       return { question: br.text, choices: br.choices };
     }
     return { question: t.item.q, choices: t.item.choices };
@@ -1477,9 +1480,30 @@ export default function App() {
         </button>
       );
     };
+    const advBtn = (val, cur, setter, label) => (
+      <button key={label} onClick={() => setter(val)} className="rounded-full px-4 py-2"
+        style={{ fontSize: 14, fontWeight: 800, border: `1.5px solid ${cur === val ? C.ink : C.line}`, background: cur === val ? C.ink : "#fff", color: cur === val ? "#fff" : C.muted }}>{label}</button>
+    );
     return (
       <div style={bg}><div style={wrap}>
-        <button onClick={goHome} className="mb-2" style={{ background: "none", border: "none", color: C.muted, fontWeight: 700, fontSize: 14, padding: "4px 2px" }}>← モード選択にもどる</button>
+        <div className="flex items-center justify-between mb-2">
+          <button onClick={goHome} style={{ background: "none", border: "none", color: C.muted, fontWeight: 700, fontSize: 14, padding: "4px 2px" }}>← モード選択にもどる</button>
+          <button onClick={() => setShowAdv((v) => !v)} aria-label="詳細設定" style={{ background: "none", border: "none", fontSize: 22, padding: "4px 2px", opacity: showAdv ? 1 : 0.6 }}>⚙️</button>
+        </div>
+        {showAdv && (
+          <div className="rounded-3xl p-4 mb-4" style={{ background: "#fff", border: `1.5px dashed ${C.line}`, boxShadow: "0 6px 20px rgba(51,40,58,.05)" }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: C.ink, marginBottom: 2 }}>⚙️ 詳細設定</div>
+            <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>基本はそのままでOK。好みで変えられます。</div>
+            <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginBottom: 6 }}>出題数</div>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {[5, 7, 10, 15].map((v) => advBtn(v, compatN, setCompatN, `${v}問`))}
+            </div>
+            <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginBottom: 6 }}>交代の間隔<span style={{ color: C.muted, fontWeight: 600 }}>（交互モード時）</span></div>
+            <div className="flex flex-wrap gap-2">
+              {[1, 2, 3].map((v) => advBtn(v, altInterval, setAltInterval, `${v}問ごと`))}
+            </div>
+          </div>
+        )}
         <div style={{ textAlign: "center", fontSize: 40, marginTop: 4 }}>🫶</div>
         <h1 style={{ fontSize: 28, fontWeight: 800, textAlign: "center", lineHeight: 1.25, marginTop: 4 }}>相性診断</h1>
         <p style={{ textAlign: "center", color: C.muted, marginTop: 6, marginBottom: 16, lineHeight: 1.6 }}>
@@ -1547,7 +1571,7 @@ export default function App() {
   // ── 相性診断：交互回答（トピック単位でA→B、adaptiveはAの答えでBの質問が変わる）──
   if (phase === "cmpAlt" && cmpTopics)
     return <div style={bg}><div style={wrap}>
-      <AltRound topics={cmpTopics} nameA={nameA} nameB={nameB}
+      <AltRound topics={cmpTopics} nameA={nameA} nameB={nameB} interval={altInterval}
         onDone={(aA, aB) => { setCmpA(aA); setCmpB(aB); setPhase("cmpResults"); }} />
     </div></div>;
 
@@ -1580,7 +1604,7 @@ export default function App() {
         const aAns = activeIsP1 ? cmpA[i] : cmpB[i]; // 能動側の回答
         const rAns = activeIsP1 ? cmpB[i] : cmpA[i]; // 受動側の回答
         const aIdx = Math.max(0, it.qA.choices.indexOf(aAns));
-        const br = it.qB[aIdx];
+        const br = it.qB[adaptiveBranch(aIdx)];
         const bIdx = Math.max(0, br.choices.indexOf(rAns));
         const r = scoreAdaptive(it, aIdx, bIdx);
         // 表示はプレイヤーごと（p1=れい, p2=ゆう）。能動でない側は分岐後の質問文。
