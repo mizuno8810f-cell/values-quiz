@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { getCompatPool, scorePair, compatMark, compatLabel, compatReview } from "./compat";
+import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes } from "./compat";
 // 公開版: window.storage が無ければ localStorage で代替
 if (typeof window !== "undefined" && !window.storage) {
   window.storage = {
@@ -805,6 +805,7 @@ export default function App() {
   const [flipKey, setFlipKey] = useState(0); // カードをめくるたびに増やしてフリップ再生
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
+  const [themes, setThemes] = useState(() => THEMES.map((t) => t.key)); // 相性診断のテーマ（デフォルト全部ON）
   const [cmpQ, setCmpQ] = useState(null);    // 相性診断：出題した相性質問（compat アイテム）
   const [cmpA, setCmpA] = useState(null);    // Aの回答
   const [cmpB, setCmpB] = useState(null);    // Bの回答
@@ -903,7 +904,10 @@ export default function App() {
   const startCompare = () => {
     bumpPlay("compare");
     const spicyOn = relation === "love" && spicyUnlocked;
-    const pool = shuffle(getCompatPool(relation, spicyOn));
+    const avail = availableThemes(relation, spicyOn).map((t) => t.key);
+    const picked = themes.filter((k) => avail.includes(k));
+    const allowGroups = groupsForThemes(picked.length ? picked : avail); // 全部外していたら実質全テーマ
+    const pool = shuffle(getCompatPool(relation, spicyOn).filter((it) => allowGroups.has(it.group)));
     const qs = pool.slice(0, Math.min(COMPAT_N, pool.length)); // compat アイテム（q, choices, group, pairs…）
     setCmpQ(qs.map((it) => ({ ...it, question: it.q }))); // OwnRound 用に question フィールドを付与
     setCmpA(null); setCmpB(null);
@@ -1461,6 +1465,32 @@ export default function App() {
           {relation === "love" && spicyUnlocked && (
             <div style={{ fontSize: 12, color: C.muted, marginTop: 8 }}>🔓 大人向けの質問も診断に入ります（18歳以上向け）</div>
           )}
+          {(() => {
+            const avail = availableThemes(relation, relation === "love" && spicyUnlocked);
+            const anyOn = avail.some((t) => themes.includes(t.key));
+            return (
+              <>
+                <div className="flex items-center justify-between" style={{ marginTop: 18, marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, color: C.ink, fontWeight: 700 }}>テーマ<span style={{ color: C.muted, fontWeight: 600 }}>（外すとそのテーマは出題しません）</span></div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {avail.map((t) => {
+                    const on = themes.includes(t.key);
+                    return (
+                      <button key={t.key} onClick={() => setThemes((prev) => prev.includes(t.key) ? prev.filter((k) => k !== t.key) : [...prev, t.key])}
+                        className="rounded-full px-4 py-2"
+                        style={{ fontSize: 14, fontWeight: 700, border: `1.5px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "#fff", color: on ? "#fff" : C.muted, opacity: on ? 1 : 0.7 }}>
+                        {on ? "✓ " : ""}{t.emoji} {t.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!anyOn && (
+                  <div style={{ fontSize: 12, color: C.a, fontWeight: 700, marginTop: 8 }}>※テーマを1つ以上選んでね（全部外すと「ぜんぶ」で出題します）</div>
+                )}
+              </>
+            );
+          })()}
           <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>回答のしかた</div>
           <div className="flex flex-col gap-2">
             {[["alt", "🔁 交互に答える", "1問ずつ交代。隣にいる二人におすすめ"], ["batch", "📝 ひとりずつ答える", "片方が全問まとめて→交代。じっくり派に"]].map(([k, label, desc]) => {

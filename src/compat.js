@@ -977,6 +977,25 @@ export const COMPAT = [
   },
 ];
 
+// テーマ（出題の絞り込み用）。group をまとめたもの。
+export const THEMES = [
+  { key: "life", emoji: "🌱", label: "性格・生活", groups: ["生活リズム", "段取り", "生活習慣", "気質"] },
+  { key: "money", emoji: "💰", label: "お金・仕事", groups: ["金銭感覚", "働き方", "将来"] },
+  { key: "bond", emoji: "💬", label: "コミュ・距離感", groups: ["コミュ", "距離感", "恋の役割", "役割"] },
+  { key: "night", emoji: "🔥", label: "夜の相性", groups: ["親密さ"] },
+];
+// 関係性・解禁状態で使えるテーマ（質問が1問以上あるものだけ）を返す
+export function availableThemes(rel, spicyOn) {
+  const pool = getCompatPool(rel, spicyOn);
+  return THEMES.filter((t) => pool.some((it) => t.groups.includes(it.group)));
+}
+// 選択テーマのキー配列 → 対象 group の Set
+export function groupsForThemes(keys) {
+  const set = new Set();
+  for (const t of THEMES) if (keys.includes(t.key)) for (const g of t.groups) set.add(g);
+  return set;
+}
+
 // マーク表示
 export function compatMark(s) { return s >= 2 ? "◎" : s === 1 ? "○" : "△"; }
 export function compatLabel(s) { return s >= 2 ? "相性バツグン" : s === 1 ? "まずまず" : "すり合わせ次第"; }
