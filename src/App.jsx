@@ -560,38 +560,40 @@ function Handoff({ tag, name, color, subtitle, onStart, bg, wrap }) {
 // ─── 交互回答（1問ずつ、AとBが交代で答える）────────────────
 // questions は choices を必ず持つ前提（相性診断・ふたりでどっち）。
 // onDone(ansA, ansB) を呼ぶ。相手の答えが見えないよう、担当交代ごとにタップゲートを挟む。
-// topics: [{kind:"single"|"adaptive", item}]。トピックごとに A→B の順で回答。
-// adaptive は A の回答に応じて B の質問が変わる（一方向）。
+// topics: [{kind:"single"|"adaptive", item}]。トピックごとに「能動→受動」の順で回答。
+// 能動の担当はトピックごとに交代（p1,p2,p2,p1… の順で手渡し）。
+// adaptive は能動側の回答に応じて受動側の質問が変わる（一方向）。
+// onDone(ansP1, ansP2) を返す（各プレイヤーの、トピック1:1の回答）。
 function AltRound({ topics, nameA, nameB, onDone }) {
   const [i, setI] = useState(0);
-  const [turn, setTurn] = useState("A"); // "A" | "B"
+  const [step, setStep] = useState(0); // 0=能動の番 / 1=受動の番
   const [gate, setGate] = useState(true);
-  const [ansA, setAnsA] = useState(() => topics.map(() => ""));
-  const [ansB, setAnsB] = useState(() => topics.map(() => ""));
+  const [ansP1, setAnsP1] = useState(() => topics.map(() => ""));
+  const [ansP2, setAnsP2] = useState(() => topics.map(() => ""));
   const t = topics[i];
-  const color = turn === "A" ? C.a : C.b;
-  const name = turn === "A" ? nameA : nameB;
+  const activeIsP1 = (i % 2 === 0);              // トピックごとに能動を交代
+  const curIsP1 = step === 0 ? activeIsP1 : !activeIsP1; // いま答える人
+  const color = curIsP1 ? C.a : C.b;
+  const name = curIsP1 ? nameA : nameB;
+  const activeAns = activeIsP1 ? ansP1[i] : ansP2[i];
 
-  // 現在のターンで出す質問
-  const qForTurn = () => {
+  const qForStep = () => {
     if (t.kind === "adaptive") {
-      if (turn === "A") return t.item.qA;
-      const aIdx = Math.max(0, t.item.qA.choices.indexOf(ansA[i]));
+      if (step === 0) return t.item.qA;
+      const aIdx = Math.max(0, t.item.qA.choices.indexOf(activeAns));
       return t.item.qB[aIdx];
     }
     return { text: t.item.q, choices: t.item.choices };
   };
-  const q = qForTurn();
+  const q = qForStep();
 
   const pick = (opt) => {
-    if (turn === "A") {
-      const c = [...ansA]; c[i] = opt; setAnsA(c);
-      setTurn("B"); setGate(true);
-    } else {
-      const c = [...ansB]; c[i] = opt; setAnsB(c);
-      if (i === topics.length - 1) { onDone(ansA, c); }
-      else { setI(i + 1); setTurn("A"); setGate(true); }
-    }
+    const np1 = [...ansP1], np2 = [...ansP2];
+    if (curIsP1) np1[i] = opt; else np2[i] = opt;
+    setAnsP1(np1); setAnsP2(np2);
+    if (step === 0) { setStep(1); setGate(true); }
+    else if (i === topics.length - 1) { onDone(np1, np2); }
+    else { setI(i + 1); setStep(0); setGate(true); }
   };
 
   if (gate) {
@@ -820,6 +822,7 @@ export default function App() {
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
   const [themes, setThemes] = useState(() => THEMES.map((t) => t.key).filter((k) => k !== "night")); // 相性診断のテーマ（夜の相性は既定でOFF）
   const [cmpTopics, setCmpTopics] = useState(null); // 相性診断：出題トピック（single / adaptive）
+  const [cmpActive, setCmpActive] = useState(null); // 各トピックの能動担当（"p1"/"p2"）。交互モードで交代
   const [cmpQ, setCmpQ] = useState(null);    // Aが答える質問リスト（トピックと1:1）
   const [cmpQB, setCmpQB] = useState(null);  // Bが答える質問リスト（Aの回答で適応的に決まる）
   const [cmpA, setCmpA] = useState(null);    // Aの回答（トピックと1:1）
@@ -907,7 +910,7 @@ export default function App() {
   };
   const goHome = () => {
     setPhase("home"); setQuestions([]); setDeck([]); setCardIdx(0); setTitleTaps(0);
-    setCmpTopics(null); setCmpQ(null); setCmpQB(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
+    setCmpTopics(null); setCmpActive(null); setCmpQ(null); setCmpQB(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
     setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => ((c === CAT_SPICY || c === CAT_WHICH) ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
     setQA(null); setQB(null); setOwnA(null); setOwnB(null); setOptsForA(null); setOptsForB(null); setGuessA(null); setGuessB(null);
   };
@@ -924,11 +927,13 @@ export default function App() {
     const fallback = avail.filter((k) => k !== "night"); // 全部外した時でも夜の相性は既定で出さない
     const allowGroups = groupsForThemes(picked.length ? picked : fallback);
     const topics = shuffle(eligibleTopics(relation, spicyOn, allowGroups)).slice(0, COMPAT_N);
-    // A が答える質問（トピック1つにつき1問）。adaptive は能動側(qA)。
+    // 能動の担当：交互モードはトピックごとに p1/p2 を交代（A→B→B→A）。ひとりずつは p1 固定。
+    const active = topics.map((_, i) => (answerOrder === "alt" && i % 2 === 1) ? "p2" : "p1");
+    // 能動側(p1 が能動のトピック)の A 用質問リスト（ひとりずつ用。p1 は全トピック能動）。
     const aList = topics.map((t) => (t.kind === "adaptive"
       ? { question: t.item.qA.text, choices: t.item.qA.choices }
       : { question: t.item.q, choices: t.item.choices }));
-    setCmpTopics(topics); setCmpQ(aList); setCmpQB(null);
+    setCmpTopics(topics); setCmpActive(active); setCmpQ(aList); setCmpQB(null);
     setCmpA(null); setCmpB(null);
     setPhase(answerOrder === "alt" ? "cmpAlt" : "cmpIntroA");
   };
@@ -1571,13 +1576,19 @@ export default function App() {
     const rows = cmpTopics.map((t, i) => {
       if (t.kind === "adaptive") {
         const it = t.item;
-        const aIdx = Math.max(0, it.qA.choices.indexOf(cmpA[i]));
+        const activeIsP1 = !cmpActive || cmpActive[i] !== "p2"; // 能動がp1か
+        const aAns = activeIsP1 ? cmpA[i] : cmpB[i]; // 能動側の回答
+        const rAns = activeIsP1 ? cmpB[i] : cmpA[i]; // 受動側の回答
+        const aIdx = Math.max(0, it.qA.choices.indexOf(aAns));
         const br = it.qB[aIdx];
-        const bIdx = Math.max(0, br.choices.indexOf(cmpB[i]));
+        const bIdx = Math.max(0, br.choices.indexOf(rAns));
         const r = scoreAdaptive(it, aIdx, bIdx);
+        // 表示はプレイヤーごと（p1=れい, p2=ゆう）。能動でない側は分岐後の質問文。
+        const p1Q = activeIsP1 ? it.qA.text : br.text;
+        const p2Q = activeIsP1 ? br.text : it.qA.text;
         return {
           group: t.group, s: r.s, mark: compatMark(r.s), c: r.c, q: it.topic, adaptive: true,
-          aLine: cmpA[i], bLine: cmpB[i], aQ: it.qA.text, bQ: br.text,
+          aLine: cmpA[i], bLine: cmpB[i], aQ: p1Q, bQ: p2Q,
         };
       }
       const it = t.item;
