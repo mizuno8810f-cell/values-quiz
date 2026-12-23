@@ -557,6 +557,78 @@ function Handoff({ tag, name, color, subtitle, onStart, bg, wrap }) {
   );
 }
 
+// ─── 交互回答（1問ずつ、AとBが交代で答える）────────────────
+// questions は choices を必ず持つ前提（相性診断・ふたりでどっち）。
+// onDone(ansA, ansB) を呼ぶ。相手の答えが見えないよう、担当交代ごとにタップゲートを挟む。
+function AltRound({ questions, nameA, nameB, onDone }) {
+  const [i, setI] = useState(0);
+  const [turn, setTurn] = useState("A"); // "A" | "B"
+  const [gate, setGate] = useState(true); // 回答前のタップゲート（相手に渡す）
+  const [ansA, setAnsA] = useState(() => questions.map(() => ""));
+  const [ansB, setAnsB] = useState(() => questions.map(() => ""));
+  const q = questions[i];
+  const color = turn === "A" ? C.a : C.b;
+  const name = turn === "A" ? nameA : nameB;
+
+  const pick = (opt) => {
+    if (turn === "A") {
+      const c = [...ansA]; c[i] = opt; setAnsA(c);
+      setTurn("B"); setGate(true);
+    } else {
+      const c = [...ansB]; c[i] = opt; setAnsB(c);
+      if (i === questions.length - 1) { onDone(ansA, c); }
+      else { setI(i + 1); setTurn("A"); setGate(true); }
+    }
+  };
+
+  if (gate) {
+    return (
+      <div className="w-full" style={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 13, color: C.muted, fontWeight: 800, letterSpacing: 1 }}>Q{i + 1} / {questions.length}</div>
+          <div className="flex justify-center my-4">
+            <div className="rounded-full flex items-center justify-center" style={{ width: 84, height: 84, background: color }}>
+              <span style={{ color: "#fff", fontSize: 28, fontWeight: 800 }}>{name.slice(0, 2)}</span>
+            </div>
+          </div>
+          <h2 style={{ fontSize: 24, fontWeight: 800 }}><span style={{ color }}>{name}</span> の番</h2>
+          <p style={{ color: C.muted, marginTop: 8, marginBottom: 22, lineHeight: 1.6, fontSize: 14 }}>
+            スマホを {name} に渡してね。<br />相手の答えは見ないで！
+          </p>
+          <button onClick={() => setGate(false)} className="rounded-full px-8 py-3"
+            style={{ background: color, color: "#fff", fontWeight: 800, fontSize: 16 }}>タップして回答</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full">
+      <div className="flex items-center gap-2 mb-2">
+        <Dot color={color} /><span style={{ color, fontWeight: 800 }}>{name}</span>
+        <span style={{ color: C.muted, fontSize: 13 }}>の番</span>
+      </div>
+      <div className="rounded-full px-3 py-2 mb-3 text-center" style={{ background: "#FBEFEA", color: C.a, fontSize: 13, fontWeight: 800, border: `1px solid ${C.aSoft}` }}>
+        🙈 答えたら次の人に交代
+      </div>
+      <Progress idx={i} total={questions.length} color={color} />
+      <div className="rounded-3xl p-5 mb-4" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: C.ink, lineHeight: 1.4 }}>{q.question}</div>
+        <div className="mt-5">
+          <label style={{ fontSize: 13, color, fontWeight: 700 }}>あなた（{name}）のこたえを選ぶ</label>
+          <div className="flex flex-col gap-2 mt-2">
+            {q.choices.map((opt) => (
+              <button key={opt} onClick={() => pick(opt)} className="rounded-2xl px-4 py-3 text-left"
+                style={{ border: `2px solid ${C.line}`, background: "#fff", color: C.ink, fontWeight: 700, fontSize: 16 }}>{opt}</button>
+            ))}
+          </div>
+        </div>
+        <div style={{ fontSize: 12, color: C.muted, marginTop: 12 }}>※選ぶと自動で次に進みます</div>
+      </div>
+    </div>
+  );
+}
+
 // ─── フェーズ1: 自分の答え（選択式のみ・選択肢はAIが自動生成）──────
 // mode/category: 選択肢・別の質問を作るために使う
 function OwnRound({ player, color, mode, category, questions, onDone, pA, pB, allowSkip = true }) {
@@ -732,6 +804,7 @@ export default function App() {
   const [cardIdx, setCardIdx] = useState(0); // 現在めくっているカードの位置
   const [flipKey, setFlipKey] = useState(0); // カードをめくるたびに増やしてフリップ再生
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
+  const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
   const [cmpQ, setCmpQ] = useState(null);    // 相性診断：出題した相性質問（compat アイテム）
   const [cmpA, setCmpA] = useState(null);    // Aの回答
   const [cmpB, setCmpB] = useState(null);    // Bの回答
@@ -834,7 +907,7 @@ export default function App() {
     const qs = pool.slice(0, Math.min(COMPAT_N, pool.length)); // compat アイテム（q, choices, group, pairs…）
     setCmpQ(qs.map((it) => ({ ...it, question: it.q }))); // OwnRound 用に question フィールドを付与
     setCmpA(null); setCmpB(null);
-    setPhase("cmpIntroA");
+    setPhase(answerOrder === "alt" ? "cmpAlt" : "cmpIntroA");
   };
 
   // ── ふたりでどっちモード（「○○なのは？」に二人が回答→見立てが揃うか）──
@@ -847,7 +920,7 @@ export default function App() {
     const qs = qs0.map((q) => applyWhich(q, nameA.trim() || "プレイヤー1", nameB.trim() || "プレイヤー2"));
     saveAsked(key, [...avoid, ...qs.map((q) => q.question)]);
     setWhichQ(qs); setWhichA(null); setWhichB(null);
-    setPhase("whichIntroA");
+    setPhase(answerOrder === "alt" ? "whichAlt" : "whichIntroA");
   };
 
   // ── 会話カードモード ──
@@ -1388,6 +1461,19 @@ export default function App() {
           {relation === "love" && spicyUnlocked && (
             <div style={{ fontSize: 12, color: C.muted, marginTop: 8 }}>🔓 大人向けの質問も診断に入ります（18歳以上向け）</div>
           )}
+          <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>回答のしかた</div>
+          <div className="flex flex-col gap-2">
+            {[["alt", "🔁 交互に答える", "1問ずつ交代。隣にいる二人におすすめ"], ["batch", "📝 ひとりずつ答える", "片方が全問まとめて→交代。じっくり派に"]].map(([k, label, desc]) => {
+              const on = answerOrder === k;
+              return (
+                <button key={k} onClick={() => setAnswerOrder(k)} className="rounded-2xl px-4 py-3 text-left"
+                  style={{ border: `2px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "#fff" }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: on ? "#fff" : C.ink }}>{label}</div>
+                  <div style={{ fontSize: 12, color: on ? "#EAD9DF" : C.muted, marginTop: 2 }}>{desc}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
         <button disabled={!ok} onClick={startCompare} className="rounded-full w-full mt-5 py-4"
           style={{ background: ok ? C.ink : C.line, color: "#fff", fontWeight: 800, fontSize: 17, opacity: ok ? 1 : 0.7 }}>診断をはじめる</button>
@@ -1395,7 +1481,14 @@ export default function App() {
     );
   }
 
-  // ── 相性診断：ハンドオフ＆回答 ──
+  // ── 相性診断：交互回答 ──
+  if (phase === "cmpAlt" && cmpQ)
+    return <div style={bg}><div style={wrap}>
+      <AltRound questions={cmpQ} nameA={nameA} nameB={nameB}
+        onDone={(aA, aB) => { setCmpA(aA); setCmpB(aB); setPhase("cmpResults"); }} />
+    </div></div>;
+
+  // ── 相性診断：ハンドオフ＆回答（ひとりずつ）──
   if (phase === "cmpIntroA")
     return <Handoff tag="回答タイム" name={nameA} color={C.a}
       subtitle={<>選択肢から自分の答えを選んでね。<br />相手には見せないで！</>}
@@ -1508,12 +1601,30 @@ export default function App() {
               );
             })}
           </div>
+          <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>回答のしかた</div>
+          <div className="flex flex-col gap-2">
+            {[["alt", "🔁 交互に答える", "1問ずつ交代。隣にいる二人におすすめ"], ["batch", "📝 ひとりずつ答える", "片方が全問まとめて→交代。じっくり派に"]].map(([k, label, desc]) => {
+              const on = answerOrder === k;
+              return (
+                <button key={k} onClick={() => setAnswerOrder(k)} className="rounded-2xl px-4 py-3 text-left"
+                  style={{ border: `2px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "#fff" }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: on ? "#fff" : C.ink }}>{label}</div>
+                  <div style={{ fontSize: 12, color: on ? "#EAD9DF" : C.muted, marginTop: 2 }}>{desc}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
         <button disabled={!ok} onClick={startWhich} className="rounded-full w-full mt-5 py-4"
           style={{ background: ok ? C.ink : C.line, color: "#fff", fontWeight: 800, fontSize: 17, opacity: ok ? 1 : 0.7 }}>回答をはじめる</button>
       </div></div>
     );
   }
+  if (phase === "whichAlt" && whichQ)
+    return <div style={bg}><div style={wrap}>
+      <AltRound questions={whichQ} nameA={nameA} nameB={nameB}
+        onDone={(aA, aB) => { setWhichA(aA); setWhichB(aB); setPhase("whichResults"); }} />
+    </div></div>;
   if (phase === "whichIntroA")
     return <Handoff tag="回答タイム" name={nameA} color={C.a}
       subtitle={<>「○○なのは？」に答えてね。<br />相手には見せないで！</>}
