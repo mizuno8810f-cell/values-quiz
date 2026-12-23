@@ -805,7 +805,7 @@ export default function App() {
   const [flipKey, setFlipKey] = useState(0); // カードをめくるたびに増やしてフリップ再生
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
-  const [themes, setThemes] = useState(() => THEMES.map((t) => t.key)); // 相性診断のテーマ（デフォルト全部ON）
+  const [themes, setThemes] = useState(() => THEMES.map((t) => t.key).filter((k) => k !== "night")); // 相性診断のテーマ（夜の相性は既定でOFF）
   const [cmpQ, setCmpQ] = useState(null);    // 相性診断：出題した相性質問（compat アイテム）
   const [cmpA, setCmpA] = useState(null);    // Aの回答
   const [cmpB, setCmpB] = useState(null);    // Bの回答
@@ -906,7 +906,8 @@ export default function App() {
     const spicyOn = relation === "love" && spicyUnlocked;
     const avail = availableThemes(relation, spicyOn).map((t) => t.key);
     const picked = themes.filter((k) => avail.includes(k));
-    const allowGroups = groupsForThemes(picked.length ? picked : avail); // 全部外していたら実質全テーマ
+    const fallback = avail.filter((k) => k !== "night"); // 全部外した時でも夜の相性は既定で出さない
+    const allowGroups = groupsForThemes(picked.length ? picked : fallback);
     const pool = shuffle(getCompatPool(relation, spicyOn).filter((it) => allowGroups.has(it.group)));
     const qs = pool.slice(0, Math.min(COMPAT_N, pool.length)); // compat アイテム（q, choices, group, pairs…）
     setCmpQ(qs.map((it) => ({ ...it, question: it.q }))); // OwnRound 用に question フィールドを付与
