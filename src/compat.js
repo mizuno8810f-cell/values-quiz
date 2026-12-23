@@ -316,12 +316,12 @@ export const COMPAT = [
   {
     q: "世話好き？", choices: ["世話好き", "放任", "相手による"], group: "役割", rel: "both",
     pairs: {
-      "0-0": { s: 1, c: "お世話したい者同士。優しいけど、たまには甘えさせ合えると◎。" },
+      "0-0": { s: 2, c: "お世話好き同士。思いやりにあふれた、あたたかい相性。たまにはお互い甘えて。" },
       "1-1": { s: 1, c: "そろって放任派。干渉しない心地よさ、困った時はちゃんと頼ってね。" },
-      "0-1": { s: 2, c: "世話したい側とそっと見守られたい側。自然に噛み合う相性。" },
-      "0-2": { s: 2, c: "面倒見のいい派と柔軟派。頼られ上手と頼り上手の好コンビ。" },
+      "0-1": { s: 1, c: "世話好きさんと放任派。お節介になりすぎなければ、ほどよく噛み合う二人。" },
+      "0-2": { s: 1, c: "面倒見のいい派と柔軟派。相手に合わせて世話を焼ける、いいバランス。" },
       "1-2": { s: 1, c: "放任派と柔軟派。あっさりだけど、必要な時は寄り添える二人。" },
-      "2-2": { s: 2, c: "どちらも相手次第。距離感を読み合える、ちょうどいい相性。" },
+      "2-2": { s: 1, c: "どちらも相手次第。距離感を読み合える、ちょうどいい相性。" },
     },
   },
   {
@@ -987,7 +987,8 @@ export const THEMES = [
 // 関係性・解禁状態で使えるテーマ（質問が1問以上あるものだけ）を返す
 export function availableThemes(rel, spicyOn) {
   const pool = getCompatPool(rel, spicyOn);
-  return THEMES.filter((t) => pool.some((it) => t.groups.includes(it.group)));
+  const ax = getAxis2Pool(rel, spicyOn);
+  return THEMES.filter((t) => pool.some((it) => t.groups.includes(it.group)) || ax.some((it) => t.groups.includes(it.group)));
 }
 // 選択テーマのキー配列 → 対象 group の Set
 export function groupsForThemes(keys) {
@@ -1000,9 +1001,16 @@ export function groupsForThemes(keys) {
 export function compatMark(s) { return s >= 2 ? "◎" : s === 1 ? "○" : "△"; }
 export function compatLabel(s) { return s >= 2 ? "相性バツグン" : s === 1 ? "まずまず" : "すり合わせ次第"; }
 
+// 2軸(AXIS2)モデルに統合したため、単一選択版では出題しない質問
+const SUPERSEDED = new Set([
+  "頼られると？", "甘えたい派？甘えられたい派？", "恋愛でリードするのは？", "世話好き？",
+  "サプライズは？", "甘い言葉は？", "主導権はどっちがいい？", "SとM、どっち寄り？",
+  "甘えるのは？", "スキンシップの主導は？",
+]);
 // 関係性・解禁状態に応じて出題プールを返す
 export function getCompatPool(rel, spicyOn) {
   return COMPAT.filter((item) => {
+    if (SUPERSEDED.has(item.q)) return false;
     if (item.spicy && !spicyOn) return false;
     if (rel === "friend") return item.rel === "both";
     return true; // 恋人は both + love
@@ -1028,6 +1036,146 @@ export function scorePair(item, ia, ib) {
   const a = item.choices[ia], b = item.choices[ib];
   if (p.s === 2 && (isNeutral(a) || isNeutral(b))) return { s: 1, c: p.c };
   return p;
+}
+
+// ───────────────────────────────────────────────────────────
+// 2軸（枝分かれ2×2）モデル：役割系の質問
+// 各自を「能動ロール(role1)への好み」×「受動ロール(role2)への好み」の
+// 2軸プロフィールで捉え、二人の組み合わせ(4×4)で相性を判定する。
+//   q1: role1 の好み（選択肢[0]=好き(+), [1]=そうでない(−)）
+//   q2: role2 の好み（選択肢[0]=好き(+), [1]=そうでない(−)）
+// 相性ロジック：
+//   good   = 片方が能動を望み、相手が受動を歓迎している流れの数
+//   blocked= 片方が能動を望むのに相手が受動を嫌がる＝止まる流れの数
+// ───────────────────────────────────────────────────────────
+export const AXIS2 = [
+  {
+    id: "rely", group: "役割", rel: "both",
+    topic: "頼る・頼られる",
+    q1: { text: "人に頼るのは？", choices: ["頼るのが好き", "頼りづらい"] },
+    q2: { text: "人に頼られるのは？", choices: ["頼られるのが好き", "プレッシャー"] },
+    comments: {
+      match: "頼りたい気持ちと受け止めたい気持ちが噛み合う、持ちつ持たれつの相性。",
+      partial: "頼り合える部分もあるけど、片方の“頼りたい”が少し宙に浮くかも。バランスを話せると◎。",
+      bothActive: "二人とも頼りたいタイプで、受け止め役が不在になりがち。どちらが支えるか譲り合えると安定するよ。",
+      mismatch: "片方は頼りたいのに、相手は頼られるのが少し苦手みたい。どのくらい頼っていいか話せると噛み合う。",
+      bothPassive: "どちらも受け止めたい側。優しい二人だから、素直に甘える練習をするともっと噛み合う。",
+      independent: "お互い頼り過ぎない自立型。干渉しない心地よさがある相性。",
+    },
+  },
+  {
+    id: "amae", group: "恋の役割", rel: "love",
+    topic: "甘える・甘えさせる",
+    q1: { text: "恋人に甘えるのは？", choices: ["甘えたい", "甘えるのが苦手"] },
+    q2: { text: "恋人に甘えられるのは？", choices: ["甘えてほしい", "ちょっと照れる"] },
+    comments: {
+      match: "甘えたい側と甘えさせたい側が自然に噛み合う、あまーい相性。",
+      partial: "甘え合える面はあるけど、片方の甘えたい気持ちが少し余るかも。言葉にできると◎。",
+      bothActive: "二人とも甘えたいタイプ。かわいい者同士、たまに受け止め役を交代できると満たされる。",
+      mismatch: "片方は甘えたいのに、相手は甘えられるのがちょっと照れるみたい。甘え方を伝え合えると◎。",
+      bothPassive: "どちらも甘えさせたい側。素直に甘えてみると、ぐっと距離が縮まる二人。",
+      independent: "過度に甘え合わない、さっぱりした距離感の相性。",
+    },
+  },
+  {
+    id: "lead", group: "恋の役割", rel: "love",
+    topic: "恋愛のリード",
+    q1: { text: "恋愛でリードするのは？", choices: ["リードしたい", "リードは苦手"] },
+    q2: { text: "恋愛でリードされるのは？", choices: ["リードされたい", "されるのは苦手"] },
+    comments: {
+      match: "引っ張りたい側と任せたい側がかみ合う、主導権がすっきり定まる相性。",
+      partial: "リードの呼吸は合うけど、一部で引っ張り役が重なるかも。場面で譲り合えると◎。",
+      bothActive: "二人ともリードしたい派。主導権をどう分けるか話し合えると衝突しにくいよ。",
+      mismatch: "片方はリードしたいのに、相手はリードされるのが苦手みたい。主導権の持ち方を話し合えると◎。",
+      bothPassive: "どちらも任せたい派。待ち合いになりやすいので、たまに一歩踏み出すと進む。",
+      independent: "お互い引っ張りすぎない、対等でフラットな相性。",
+    },
+  },
+  {
+    id: "mikae", group: "役割", rel: "both",
+    topic: "世話する・される",
+    q1: { text: "相手の世話を焼くのは？", choices: ["世話を焼きたい", "あまり焼かない"] },
+    q2: { text: "世話を焼かれるのは？", choices: ["世話されたい", "気をつかう"] },
+    comments: {
+      match: "お世話したい側とされたい側が噛み合う、心地いい面倒見の相性。",
+      partial: "気づかい合える面はあるけど、片方のお節介が少し空回るかも。ほどよさを探ると◎。",
+      bothActive: "二人とも世話を焼きたいタイプ。思いやりは十分、たまには甘えさせ合って。",
+      mismatch: "片方は世話を焼きたいのに、相手は世話されると気をつかうみたい。ほどよい距離を探ると◎。",
+      bothPassive: "どちらも構ってほしい側。素直に甘えるとお互いの優しさが回り出す二人。",
+      independent: "過干渉しない、お互いの自立を尊重する相性。",
+    },
+  },
+  {
+    id: "surprise", group: "恋の役割", rel: "love",
+    topic: "サプライズ",
+    q1: { text: "サプライズを仕掛けるのは？", choices: ["仕掛けたい", "仕掛けない"] },
+    q2: { text: "サプライズされるのは？", choices: ["されたい", "苦手"] },
+    comments: {
+      match: "驚かせたい側と喜びたい側がかみ合う、ワクワクする相性。",
+      partial: "サプライズの相性は悪くないけど、片方の仕掛けたい気持ちが空振りするかも。",
+      bothActive: "二人とも仕掛けたい派。サプライズ合戦になりそう、たまには素直に受け取っても。",
+      mismatch: "片方は仕掛けたいのに、相手はサプライズが苦手みたい。驚かせ方は控えめにすると喜ばれる。",
+      bothPassive: "どちらもされたい派。たまにどちらかが仕掛けると、一気に盛り上がるよ。",
+      independent: "派手な演出より自然体。気取らず楽しめる相性。",
+    },
+  },
+  {
+    id: "sweet", group: "恋の役割", rel: "love",
+    topic: "甘い言葉",
+    q1: { text: "甘い言葉を言うのは？", choices: ["言いたい", "照れて言えない"] },
+    q2: { text: "甘い言葉を言われるのは？", choices: ["言われたい", "照れる"] },
+    comments: {
+      match: "伝えたい側と言われたい側がかみ合う、言葉であたたまる相性。",
+      partial: "愛情表現の呼吸は合うけど、片方の伝えたい気持ちが少し余るかも。",
+      bothActive: "二人とも伝えたい派。愛を出し合えるぶん、受け取る余裕も持てると◎。",
+      mismatch: "片方は甘い言葉を言いたいのに、相手は言われると照れるみたい。少しずつ慣らせると◎。",
+      bothPassive: "どちらも言われたい派。照れを越えて一言伝え合えると、ぐっと満たされる。",
+      independent: "言葉より態度で伝え合う、照れ屋同士の相性。",
+    },
+  },
+  {
+    id: "dom", group: "親密さ", rel: "love", spicy: true,
+    topic: "攻め・受け",
+    q1: { text: "ベッドで攻めるのは？", choices: ["攻めたい", "攻めは苦手"] },
+    q2: { text: "ベッドで攻められるのは？", choices: ["攻められたい", "苦手"] },
+    comments: {
+      match: "攻めたい側と委ねたい側がかみ合う、噛み合う夜の相性。",
+      partial: "呼吸は合うけど、一部で攻め役が重なるかも。その時々で交代できると◎。",
+      bothActive: "二人とも攻めたい派。主導権を譲り合えると、もっと楽しめる二人。",
+      mismatch: "片方は攻めたいのに、相手は攻められるのが苦手みたい。ペースを合わせられると心地いい。",
+      bothPassive: "どちらも委ねたい派。たまにリードし合うと新鮮さが増すよ。",
+      independent: "激しさより自然体。お互いのペースを大事にする相性。",
+    },
+  },
+];
+
+// プロフィール（a=role1好き, b=role2好き のbool）同士の相性
+export function scoreAxis2(xa, xb, ya, yb) {
+  const good = (xa && yb ? 1 : 0) + (ya && xb ? 1 : 0);
+  const blocked = (xa && !yb ? 1 : 0) + (ya && !xb ? 1 : 0);
+  if (good >= 1 && blocked === 0) return { s: 2, key: "match" };
+  if (good >= 1 && blocked >= 1) return { s: 1, key: "partial" };
+  if (blocked >= 1) return { s: 0, key: (xa && ya) ? "bothActive" : "mismatch" };
+  if (xb && yb && !xa && !ya) return { s: 1, key: "bothPassive" };
+  return { s: 1, key: "independent" };
+}
+// 関係性・解禁で使える2軸トピック
+export function getAxis2Pool(rel, spicyOn) {
+  return AXIS2.filter((t) => {
+    if (t.spicy && !spicyOn) return false;
+    if (rel === "friend") return t.rel === "both";
+    return true;
+  });
+}
+// 単一選択＋2軸を混ぜた出題候補（テーマ絞り込み済み）
+export function eligibleTopics(rel, spicyOn, allowGroups) {
+  const singles = getCompatPool(rel, spicyOn)
+    .filter((it) => allowGroups.has(it.group))
+    .map((it) => ({ kind: "single", group: it.group, item: it }));
+  const axis = getAxis2Pool(rel, spicyOn)
+    .filter((it) => allowGroups.has(it.group))
+    .map((it) => ({ kind: "axis2", group: it.group, item: it }));
+  return [...singles, ...axis];
 }
 
 // ── 総評（グルーピング理論：グループ単位で相性をまとめる）──

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes } from "./compat";
+import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes, eligibleTopics, scoreAxis2 } from "./compat";
 // 公開版: window.storage が無ければ localStorage で代替
 if (typeof window !== "undefined" && !window.storage) {
   window.storage = {
@@ -806,9 +806,10 @@ export default function App() {
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
   const [themes, setThemes] = useState(() => THEMES.map((t) => t.key).filter((k) => k !== "night")); // 相性診断のテーマ（夜の相性は既定でOFF）
-  const [cmpQ, setCmpQ] = useState(null);    // 相性診断：出題した相性質問（compat アイテム）
-  const [cmpA, setCmpA] = useState(null);    // Aの回答
-  const [cmpB, setCmpB] = useState(null);    // Bの回答
+  const [cmpTopics, setCmpTopics] = useState(null); // 相性診断：出題トピック（single / axis2）
+  const [cmpQ, setCmpQ] = useState(null);    // 回答フロー用にフラット化した質問リスト
+  const [cmpA, setCmpA] = useState(null);    // Aの回答（フラット）
+  const [cmpB, setCmpB] = useState(null);    // Bの回答（フラット）
   const [whichQ, setWhichQ] = useState(null); // ふたりでどっち：共通の質問
   const [whichA, setWhichA] = useState(null); // Aの回答
   const [whichB, setWhichB] = useState(null); // Bの回答
@@ -892,7 +893,7 @@ export default function App() {
   };
   const goHome = () => {
     setPhase("home"); setQuestions([]); setDeck([]); setCardIdx(0); setTitleTaps(0);
-    setCmpQ(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
+    setCmpTopics(null); setCmpQ(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
     setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => ((c === CAT_SPICY || c === CAT_WHICH) ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
     setQA(null); setQB(null); setOwnA(null); setOwnB(null); setOptsForA(null); setOptsForB(null); setGuessA(null); setGuessB(null);
   };
@@ -908,9 +909,18 @@ export default function App() {
     const picked = themes.filter((k) => avail.includes(k));
     const fallback = avail.filter((k) => k !== "night"); // 全部外した時でも夜の相性は既定で出さない
     const allowGroups = groupsForThemes(picked.length ? picked : fallback);
-    const pool = shuffle(getCompatPool(relation, spicyOn).filter((it) => allowGroups.has(it.group)));
-    const qs = pool.slice(0, Math.min(COMPAT_N, pool.length)); // compat アイテム（q, choices, group, pairs…）
-    setCmpQ(qs.map((it) => ({ ...it, question: it.q }))); // OwnRound 用に question フィールドを付与
+    const topics = shuffle(eligibleTopics(relation, spicyOn, allowGroups)).slice(0, COMPAT_N);
+    // 回答フロー用にフラット化（axis2 は q1/q2 の2問に展開）
+    const flat = [];
+    topics.forEach((t, ti) => {
+      if (t.kind === "axis2") {
+        flat.push({ question: t.item.q1.text, choices: t.item.q1.choices, _ti: ti, _sub: 0 });
+        flat.push({ question: t.item.q2.text, choices: t.item.q2.choices, _ti: ti, _sub: 1 });
+      } else {
+        flat.push({ question: t.item.q, choices: t.item.choices, _ti: ti, _sub: 0 });
+      }
+    });
+    setCmpTopics(topics); setCmpQ(flat);
     setCmpA(null); setCmpB(null);
     setPhase(answerOrder === "alt" ? "cmpAlt" : "cmpIntroA");
   };
@@ -1540,15 +1550,30 @@ export default function App() {
     </div></div>;
 
   // ── 相性診断：結果（質問ごとに◎○△＋コメント、総評）──
-  if (phase === "cmpResults" && cmpQ && cmpA && cmpB) {
-    const n = Math.min(cmpQ.length, cmpA.length, cmpB.length);
-    const rows = Array.from({ length: n }).map((_, i) => {
-      const it = cmpQ[i];
-      const ia = it.choices.indexOf(cmpA[i]);
-      const ib = it.choices.indexOf(cmpB[i]);
+  if (phase === "cmpResults" && cmpTopics && cmpA && cmpB) {
+    // フラット回答をトピック単位にまとめて採点
+    let ptr = 0;
+    const rows = cmpTopics.map((t) => {
+      if (t.kind === "axis2") {
+        const it = t.item;
+        const a1 = cmpA[ptr], b1 = cmpB[ptr], a2 = cmpA[ptr + 1], b2 = cmpB[ptr + 1];
+        ptr += 2;
+        const xa = a1 === it.q1.choices[0], xb = a2 === it.q2.choices[0];
+        const ya = b1 === it.q1.choices[0], yb = b2 === it.q2.choices[0];
+        const r = scoreAxis2(xa, xb, ya, yb);
+        return {
+          group: t.group, s: r.s, mark: compatMark(r.s), c: it.comments[r.key],
+          q: it.topic, axis2: true,
+          aLine: `${a1} / ${a2}`, bLine: `${b1} / ${b2}`,
+        };
+      }
+      const it = t.item;
+      const a = cmpA[ptr], b = cmpB[ptr]; ptr += 1;
+      const ia = it.choices.indexOf(a), ib = it.choices.indexOf(b);
       const p = (ia < 0 || ib < 0) ? { s: 1, c: "" } : scorePair(it, ia, ib);
-      return { q: it.q || it.question, group: it.group, a: cmpA[i], b: cmpB[i], s: p.s, c: p.c, mark: compatMark(p.s) };
+      return { group: t.group, s: p.s, mark: compatMark(p.s), c: p.c, q: it.q, a, b, aLine: a, bLine: b };
     });
+    const n = rows.length;
     const sum = rows.reduce((a, r) => a + r.s, 0);
     const pct = n ? Math.round((sum / (2 * n)) * 100) : 0;
     const markColor = (s) => (s >= 2 ? C.b : s === 1 ? C.gold : C.a);
@@ -1578,11 +1603,11 @@ export default function App() {
               </div>
               <div className="flex items-start gap-2" style={{ marginBottom: 8 }}>
                 <span className="mt-1">{tag2(nameA, C.a, C.aSoft)}</span>
-                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.a || "—"}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.aLine || "—"}</div>
               </div>
               <div className="flex items-start gap-2" style={{ marginBottom: r.c ? 10 : 0 }}>
                 <span className="mt-1">{tag2(nameB, C.b, C.bSoft)}</span>
-                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.b || "—"}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.bLine || "—"}</div>
               </div>
               {r.c && (
                 <div className="rounded-2xl px-3 py-2" style={{ background: "#FBF7F2", fontSize: 13.5, fontWeight: 700, color: C.ink, lineHeight: 1.65 }}>{r.c}</div>
