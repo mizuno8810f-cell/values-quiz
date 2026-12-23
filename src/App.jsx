@@ -125,7 +125,7 @@ function applyWhich(q, a, b) {
 // 通信に失敗してもアプリは止めない（ベストエフォート）。将来切り替えたくなったら下の定数を変えるだけ。
 const COUNTER_BASE = "https://abacus.jasoncameron.dev";
 const COUNTER_NS = "values-quiz-mizuno8810f-cell"; // 名前空間（固定）
-const COUNTER_KEY = { quiz: "play-quiz", cards: "play-cards" };
+const COUNTER_KEY = { quiz: "play-quiz", cards: "play-cards", compare: "play-compare" };
 // レスポンスから数値を取り出す（サービスの形式差に強く：value / count のどちらでも拾う）
 function pickCount(j) {
   if (!j || typeof j !== "object") return null;
@@ -160,8 +160,8 @@ async function getPlayCounts() {
       return v;
     } catch (e) { detail = detail || `通信エラー: ${(e && e.message) || e}`; return null; }
   };
-  const [quiz, cards] = await Promise.all([read(COUNTER_KEY.quiz), read(COUNTER_KEY.cards)]);
-  return { quiz, cards, detail };
+  const [quiz, cards, compare] = await Promise.all([read(COUNTER_KEY.quiz), read(COUNTER_KEY.cards), read(COUNTER_KEY.compare)]);
+  return { quiz, cards, compare, detail };
 }
 
 // ─── AI ───────────────────────────────────────────────────
@@ -376,7 +376,7 @@ function Handoff({ tag, name, color, subtitle, onStart, bg, wrap }) {
 
 // ─── フェーズ1: 自分の答え（選択式のみ・選択肢はAIが自動生成）──────
 // mode/category: 選択肢・別の質問を作るために使う
-function OwnRound({ player, color, mode, category, questions, onDone, pA, pB }) {
+function OwnRound({ player, color, mode, category, questions, onDone, pA, pB, allowSkip = true }) {
   const [idx, setIdx] = useState(0);
   const [localQ, setLocalQ] = useState(questions);
   const [own, setOwn] = useState(questions.map(() => ""));
@@ -448,12 +448,14 @@ function OwnRound({ player, color, mode, category, questions, onDone, pA, pB }) 
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 mt-4">
-          <button onClick={skip} disabled={!!loading} className="rounded-full px-4 py-2" style={{ ...subtle, opacity: loading ? 0.6 : 1 }}>
-            {loading === "skip" ? "変更中…" : "🔄 別の質問にする"}
-          </button>
-        </div>
-        <div style={{ fontSize: 12, color: C.muted, marginTop: 10 }}>※あとで相手がこの答えを当てにきます</div>
+        {allowSkip && (
+          <div className="flex flex-wrap gap-2 mt-4">
+            <button onClick={skip} disabled={!!loading} className="rounded-full px-4 py-2" style={{ ...subtle, opacity: loading ? 0.6 : 1 }}>
+              {loading === "skip" ? "変更中…" : "🔄 別の質問にする"}
+            </button>
+          </div>
+        )}
+        <div style={{ fontSize: 12, color: C.muted, marginTop: 10 }}>{allowSkip ? "※あとで相手がこの答えを当てにきます" : "※あとで二人の回答を見くらべます"}</div>
       </div>
 
       <div className="flex gap-3">
@@ -546,6 +548,9 @@ export default function App() {
   const [deck, setDeck] = useState([]);      // 会話カードモードの山札
   const [cardIdx, setCardIdx] = useState(0); // 現在めくっているカードの位置
   const [flipKey, setFlipKey] = useState(0); // カードをめくるたびに増やしてフリップ再生
+  const [cmpQ, setCmpQ] = useState(null);    // 価値観比較モード：共通の質問
+  const [cmpA, setCmpA] = useState(null);    // Aの回答
+  const [cmpB, setCmpB] = useState(null);    // Bの回答
   const [titleTaps, setTitleTaps] = useState(0); // ホームのタイトル5連打で統計画面（隠し）
   const [stats, setStats] = useState(null);      // { quiz, cards }
   const [statsLoading, setStatsLoading] = useState(false);
@@ -626,11 +631,25 @@ export default function App() {
   };
   const goHome = () => {
     setPhase("home"); setQuestions([]); setDeck([]); setCardIdx(0); setTitleTaps(0);
+    setCmpQ(null); setCmpA(null); setCmpB(null);
     setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => ((c === CAT_SPICY || c === CAT_WHICH) ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
     setQA(null); setQB(null); setOwnA(null); setOwnB(null); setOptsForA(null); setOptsForB(null); setGuessA(null); setGuessB(null);
   };
   // ホームのタイトルを5回タップで統計画面（隠し）
   const tapTitle = () => setTitleTaps((n) => { const v = n + 1; if (v >= 5) { setPhase("stats"); return 0; } return v; });
+
+  // ── 価値観比較モード（当てずに、二人の回答を並べて見る）──
+  const startCompare = async () => {
+    bumpPlay("compare");
+    setPhase("gen");
+    const key = `cmp-${mode}-${category}`;
+    const avoid = await loadAsked(key);
+    const qs0 = await generateQuestions(mode, category, QCOUNT, avoid);
+    const qs = qs0.map((q) => applyWhich(q, nameA.trim() || "プレイヤー1", nameB.trim() || "プレイヤー2"));
+    saveAsked(key, [...avoid, ...qs.map((q) => q.question)]);
+    setCmpQ(qs); setCmpA(null); setCmpB(null);
+    setPhase("cmpIntroA");
+  };
 
   // ── 会話カードモード ──
   const startCards = () => {
@@ -709,6 +728,16 @@ export default function App() {
               </div>
             </div>
           </button>
+          <button onClick={() => setPhase("cmpSetup")} className="rounded-3xl p-5 text-left"
+            style={{ background: "#fff", border: `2px solid ${C.gold}`, boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
+            <div className="flex items-center gap-3">
+              <div className="rounded-2xl flex items-center justify-center" style={{ width: 52, height: 52, flex: "0 0 auto", background: "#FBF1DC", fontSize: 26 }}>🪞</div>
+              <div>
+                <div style={{ fontSize: 18, fontWeight: 800, color: C.ink }}>価値観比較</div>
+                <div style={{ fontSize: 13, color: C.muted, marginTop: 3, lineHeight: 1.5 }}>二人がそれぞれ回答。あとで答えを並べて、違いを見て楽しむモード。</div>
+              </div>
+            </div>
+          </button>
         </div>
         <button onClick={shareApp} className="rounded-full w-full mt-6 py-3"
           style={{ background: "#fff", color: C.muted, border: `1.5px solid ${C.line}`, fontWeight: 700, fontSize: 15 }}>
@@ -731,7 +760,7 @@ export default function App() {
       </div>
     );
     // 本当に通信が失敗した時だけエラー表示（未作成=0回 は通常表示）
-    const failed = !statsLoading && stats && stats.quiz == null && stats.cards == null && !!stats.detail;
+    const failed = !statsLoading && stats && stats.quiz == null && stats.cards == null && stats.compare == null && !!stats.detail;
     return (
       <div style={bg}><div style={wrap}>
         <button onClick={goHome} className="mb-2" style={{ background: "none", border: "none", color: C.muted, fontWeight: 700, fontSize: 14, padding: "4px 2px" }}>← ホーム</button>
@@ -742,6 +771,7 @@ export default function App() {
         <div className="flex flex-col gap-3">
           {row("価値観あてクイズ", "💘", C.a, C.aSoft, stats && stats.quiz)}
           {row("会話カード", "🃏", C.b, C.bSoft, stats && stats.cards)}
+          {row("価値観比較", "🪞", C.gold, "#FBF1DC", stats && stats.compare)}
         </div>
         {failed && (
           <div className="rounded-2xl p-3 mt-3" style={{ background: "#FBEDE9", border: `1px solid ${C.a}`, color: C.a, fontSize: 12.5, lineHeight: 1.6 }}>
@@ -805,7 +835,7 @@ export default function App() {
           </div>
           <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>カテゴリ{spicyUnlocked ? " 🔓" : ""}</div>
           <div className="flex flex-wrap gap-2">
-            {((phase === "cardsSetup" ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
+            {(((phase === "cardsSetup" || phase === "cmpSetup") ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
               const on = category === c;
               return (
                 <button key={c} onClick={() => {
@@ -859,7 +889,7 @@ export default function App() {
           </div>
           <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>カテゴリ{spicyUnlocked ? " 🔓" : ""}</div>
           <div className="flex flex-wrap gap-2">
-            {((phase === "cardsSetup" ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
+            {(((phase === "cardsSetup" || phase === "cmpSetup") ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
               const on = category === c;
               return (
                 <button key={c} onClick={() => {
@@ -1101,6 +1131,132 @@ export default function App() {
         <button onClick={shareApp} className="rounded-full w-full mt-3 py-3"
           style={{ background: "#fff", color: C.a, border: `1.5px solid ${C.a}`, fontWeight: 800, fontSize: 15 }}>
           {copied ? "リンクをコピーしました ✓" : "🔗 友達にこのゲームを共有"}
+        </button>
+      </div></div>
+    );
+  }
+
+  // ── 価値観比較：設定 ──
+  if (phase === "cmpSetup") {
+    const field = { width: "100%", border: `1.5px solid ${C.line}`, borderRadius: 14, padding: "12px 14px", fontSize: 16, background: "#fff", outline: "none", color: C.ink };
+    const ok = nameA.trim() && nameB.trim();
+    return (
+      <div style={bg}><div style={wrap}>
+        <button onClick={goHome} className="mb-2" style={{ background: "none", border: "none", color: C.muted, fontWeight: 700, fontSize: 14, padding: "4px 2px" }}>← モード選択にもどる</button>
+        <div style={{ textAlign: "center", fontSize: 40, marginTop: 4 }}>🪞</div>
+        <h1 style={{ fontSize: 28, fontWeight: 800, textAlign: "center", lineHeight: 1.25, marginTop: 4 }}>価値観比較</h1>
+        <p style={{ textAlign: "center", color: C.muted, marginTop: 6, marginBottom: 16, lineHeight: 1.6 }}>
+          二人がそれぞれ同じ質問に回答。<br />あとで答えを<b>並べて見くらべ</b>、違いを楽しもう。
+        </p>
+        <div className="rounded-3xl p-5" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
+          <label style={{ fontSize: 13, color: C.a, fontWeight: 700 }}>プレイヤー1の名前</label>
+          <input style={field} className="mt-1 mb-4" value={nameA} onChange={(e) => setNameA(e.target.value)} placeholder="れい" />
+          <label style={{ fontSize: 13, color: C.b, fontWeight: 700 }}>プレイヤー2の名前</label>
+          <input style={field} className="mt-1" value={nameB} onChange={(e) => setNameB(e.target.value)} placeholder="ゆう" />
+          <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>難易度（全5問）</div>
+          <div className="flex flex-col gap-2">
+            {MODES.map((m) => {
+              const on = mode === m.key;
+              return (
+                <button key={m.key} onClick={() => setMode(m.key)} className="rounded-2xl px-4 py-3 text-left"
+                  style={{ border: `2px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "#fff" }}>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: on ? "#fff" : C.ink }}>{m.label}</div>
+                  <div style={{ fontSize: 12, color: on ? "#EAD9DF" : C.muted, marginTop: 2 }}>{m.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ fontSize: 13, color: C.ink, fontWeight: 700, marginTop: 18, marginBottom: 8 }}>カテゴリ{spicyUnlocked ? " 🔓" : ""}</div>
+          <div className="flex flex-wrap gap-2">
+            {(((phase === "cardsSetup" || phase === "cmpSetup") ? CATEGORIES : CATEGORIES.filter((c) => c !== CAT_WHICH)).concat(spicyUnlocked ? [CAT_SPICY] : [])).map((c) => {
+              const on = category === c;
+              return (
+                <button key={c} onClick={() => {
+                  setCategory(c);
+                  if (c === CAT_LOVE && !spicyUnlocked) {
+                    const n = loveTaps + 1; setLoveTaps(n);
+                    if (n >= 20) { setSpicyUnlocked(true); }
+                  }
+                }} className="rounded-full px-4 py-2"
+                  style={{ fontSize: 14, fontWeight: 700, border: `1.5px solid ${on ? C.ink : C.line}`, background: on ? C.ink : "#fff", color: on ? "#fff" : C.muted }}>{c}</button>
+              );
+            })}
+          </div>
+          {category === CAT_SPICY && (
+            <div style={{ fontSize: 12, color: C.muted, marginTop: 8 }}>※18歳以上向け。大人同士で楽しんでね</div>
+          )}
+        </div>
+        <button disabled={!ok} onClick={startCompare} className="rounded-full w-full mt-5 py-4"
+          style={{ background: ok ? C.ink : C.line, color: "#fff", fontWeight: 800, fontSize: 17, opacity: ok ? 1 : 0.7 }}>回答をはじめる</button>
+      </div></div>
+    );
+  }
+
+  // ── 価値観比較：ハンドオフ＆回答 ──
+  if (phase === "cmpIntroA")
+    return <Handoff tag="回答タイム" name={nameA} color={C.a}
+      subtitle={<>選択肢から自分の答えを選んでね。<br />相手には見せないで！</>}
+      onStart={() => setPhase("cmpOwnA")} bg={bg} wrap={wrap} />;
+  if (phase === "cmpIntroB")
+    return <Handoff tag="回答タイム" name={nameB} color={C.b}
+      subtitle={<>{nameA} が回答おわり。<br />同じ質問に、自分の答えを選んでね。</>}
+      onStart={() => setPhase("cmpOwnB")} bg={bg} wrap={wrap} />;
+  if (phase === "cmpOwnA" && cmpQ)
+    return <div style={bg}><div style={wrap}>
+      <OwnRound player={nameA} color={C.a} mode={mode} category={category} questions={cmpQ} pA={nameA} pB={nameB} allowSkip={false}
+        onDone={(finalQ, ans) => { setCmpA(ans); setPhase("cmpIntroB"); }} />
+    </div></div>;
+  if (phase === "cmpOwnB" && cmpQ)
+    return <div style={bg}><div style={wrap}>
+      <OwnRound player={nameB} color={C.b} mode={mode} category={category} questions={cmpQ} pA={nameA} pB={nameB} allowSkip={false}
+        onDone={(finalQ, ans) => { setCmpB(ans); setPhase("cmpResults"); }} />
+    </div></div>;
+
+  // ── 価値観比較：結果（並べて見る）──
+  if (phase === "cmpResults" && cmpQ && cmpA && cmpB) {
+    const n = Math.min(cmpQ.length, cmpA.length, cmpB.length);
+    const rows = Array.from({ length: n }).map((_, i) => ({
+      q: cmpQ[i].question, a: cmpA[i], b: cmpB[i], same: (cmpA[i] || "") === (cmpB[i] || ""),
+    }));
+    const match = rows.filter((r) => r.same).length;
+    const pct = n ? Math.round((match / n) * 100) : 0;
+    const tag2 = (name, color, soft) => (
+      <span className="rounded-full px-2 py-1" style={{ background: soft, color, fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" }}>{name}</span>
+    );
+    return (
+      <div style={bg}><div style={wrap}>
+        <div style={{ textAlign: "center", fontSize: 34, marginTop: 6 }}>🪞</div>
+        <h1 style={{ fontSize: 24, fontWeight: 800, textAlign: "center", lineHeight: 1.25 }}>二人の回答くらべ</h1>
+        <div style={{ textAlign: "center", marginTop: 8 }}>
+          <div style={{ fontSize: 40, fontWeight: 800, color: C.gold, lineHeight: 1 }}>{pct}%</div>
+          <div style={{ fontSize: 13, color: C.muted, fontWeight: 700, marginTop: 2 }}>回答の一致率（{match} / {n} 問が同じ）</div>
+        </div>
+        <div style={{ fontSize: 13, color: C.muted, fontWeight: 700, margin: "20px 4px 10px" }}>回答一覧（違う答えに注目！）</div>
+        <div className="flex flex-col gap-3">
+          {rows.map((r, i) => (
+            <div key={i} className="rounded-2xl p-4" style={{ background: "#fff", boxShadow: "0 6px 20px rgba(51,40,58,.05)", border: `1.5px solid ${r.same ? C.line : C.gold}` }}>
+              <div className="flex items-center justify-between" style={{ marginBottom: 10 }}>
+                <div style={{ fontSize: 15, fontWeight: 800 }}><span style={{ color: C.muted }}>Q{i + 1}. </span>{r.q}</div>
+                <span className="rounded-full px-2 py-1" style={{ marginLeft: 8, flex: "0 0 auto", fontSize: 12, fontWeight: 800, background: r.same ? "#E1F1F0" : "#FBF1DC", color: r.same ? C.b : C.gold, border: `1px solid ${r.same ? C.b : C.gold}` }}>{r.same ? "一致" : "ちがう"}</span>
+              </div>
+              <div className="flex items-start gap-2" style={{ marginBottom: 8 }}>
+                <span className="mt-1">{tag2(nameA, C.a, C.aSoft)}</span>
+                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.a || "—"}</div>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-1">{tag2(nameB, C.b, C.bSoft)}</span>
+                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.b || "—"}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-3 mt-6">
+          <button onClick={startCompare} className="rounded-full flex-1 py-3" style={{ background: C.ink, color: "#fff", fontWeight: 800, fontSize: 16 }}>もう一回（同じ2人）</button>
+          <button onClick={goHome} className="rounded-full px-5 py-3" style={{ background: "#fff", color: C.muted, border: `1.5px solid ${C.line}`, fontWeight: 700 }}>ホーム</button>
+        </div>
+        <button onClick={shareApp} className="rounded-full w-full mt-3 py-3"
+          style={{ background: "#fff", color: C.a, border: `1.5px solid ${C.a}`, fontWeight: 800, fontSize: 15 }}>
+          {copied ? "リンクをコピーしました ✓" : "🔗 友達にこのアプリを共有"}
         </button>
       </div></div>
     );
