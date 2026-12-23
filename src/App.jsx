@@ -119,7 +119,77 @@ function applyWhich(q, a, b) {
   return q;
 }
 
-// ─── モード別プレイ回数カウンター ───────────────────────────
+// ─── 結果の総評（ルールベース・回答内容で変化）───────────────
+// 帯ごとの見出し＋実際の回答を引用した一言＋締め、を回答内容から作るシードで選ぶ。
+// 同じ結果なら毎回同じ総評（安定）、回答が変われば見出しも引用も変わる。
+function hashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; } return Math.abs(h); }
+function pickFrom(seed, arr) { return arr[seed % arr.length]; }
+
+function compareReview(nameA, nameB, rows, pct) {
+  const matches = rows.filter((r) => r.same);
+  const diffs = rows.filter((r) => !r.same);
+  const seed = hashStr(rows.map((r) => (r.a || "") + "|" + (r.b || "")).join("/") + "#" + pct + "x" + rows.length);
+  const BANDS = [
+    { min: 90, heads: ["価値観、ほぼ双子級。", "ここまで揃うとちょっと運命かも。", "見事に同じ方向を向いてる二人。", "考え方がそっくり！", "阿吽の呼吸、できてます。", "ほぼ全部そろうなんてすごい。"] },
+    { min: 70, heads: ["大事なところはしっかり共通。", "似た者同士、でも個性もある。", "ベースの価値観はばっちり。", "安定感のある相性。", "だいたい同じ、ところどころスパイス。", "かなり気が合う二人。"] },
+    { min: 40, heads: ["似てるけど、違いもちゃんとある。", "バランス型。違いが刺激になりそう。", "半分は同じ、半分は新発見。", "ほどよいデコボコがちょうどいい。", "違いも含めて楽しめる二人。", "似てる・違うが半々の面白コンビ。"] },
+    { min: 20, heads: ["価値観はなかなかの個性派ぞろい。", "違いが多いぶん、話すと面白い。", "似てないけど、それも縁。", "正反対な場面が多めでスリリング。", "お互い知らない一面だらけ。", "ギャップ多めの二人。"] },
+    { min: 0, heads: ["まさかのほぼ全部違い！", "ここまで違うと逆に奇跡。", "正反対コンビ、話は尽きなさそう。", "全然違う二人、だから面白い。", "価値観は水と油…でも惹かれ合う？", "見事なまでのミスマッチ（褒め言葉）。"] },
+  ];
+  const band = BANDS.find((b) => pct >= b.min) || BANDS[BANDS.length - 1];
+  const lines = [pickFrom(seed, band.heads)];
+  if (diffs.length === 0) {
+    lines.push("なんと全問一致！ここまで揃うのはめったにないよ。");
+  } else if (matches.length === 0) {
+    const d = diffs[seed % diffs.length];
+    lines.push(`「${d.q}」すら ${nameA}「${d.a}」／${nameB}「${d.b}」と割れる徹底ぶり。`);
+  } else {
+    const m = matches[seed % matches.length];
+    const d = diffs[(seed >> 2) % diffs.length];
+    const mf = [
+      `「${m.q}」は二人そろって「${m.a}」。`,
+      `「${m.q}」はどっちも「${m.a}」で息ぴったり。`,
+      `「${m.q}」でまさかの一致、「${m.a}」！`,
+    ];
+    const df = [
+      `でも「${d.q}」は ${nameA}「${d.a}」／${nameB}「${d.b}」で分かれたね。`,
+      `一方「${d.q}」は ${nameA}「${d.a}」、${nameB}「${d.b}」とすれ違い。`,
+      `「${d.q}」は ${nameA}「${d.a}」派と ${nameB}「${d.b}」派に。`,
+    ];
+    lines.push(pickFrom(seed >> 1, mf) + pickFrom(seed >> 3, df));
+  }
+  const close = ["違うところこそ、二人の話のネタ。", "次はカテゴリを変えてまた比べてみて。", "この結果、二人で答え合わせしてみて。", "似てるとこも違うとこも、ぜんぶ個性。", "気になった答え、聞いてみよう。"];
+  lines.push(pickFrom(seed >> 4, close));
+  return lines;
+}
+
+function quizReview(nameA, nameB, rows, scoreA, scoreB, pct) {
+  const seed = hashStr(rows.map((r) => (r.aOwn || "") + (r.bOwn || "") + (r.aGuessB || "") + (r.bGuessA || "")).join("") + "#" + scoreA + "-" + scoreB);
+  const BANDS = [
+    { min: 90, heads: ["ほぼ心を読み合ってる名コンビ。", "ここまで当たるとテレパシー級。", "お互いを知り尽くしてる二人。", "見事な読み合い、大成功！", "さすがの理解度。", "ほぼ完ぺきに通じ合ってる。"] },
+    { min: 70, heads: ["かなりよく分かり合ってる。", "いい読み合い、相性よさそう。", "大事なところは外さない二人。", "理解度は高め、あと一歩で完ぺき。", "息の合ったやりとり。", "よく見てるなぁという結果。"] },
+    { min: 40, heads: ["半分は的中、半分は新発見。", "分かってるようで奥が深い二人。", "そこそこ読めてる、伸びしろあり。", "当たり外れが面白い結果に。", "これからもっと知っていこう。", "ほどよい手ごたえ。"] },
+    { min: 20, heads: ["意外とすれ違い多め…？", "まだまだ知らない一面だらけ。", "読みが外れて逆に新鮮。", "これは伸びしろしかない。", "お互い謎が多いみたい。", "当てるの、むずかしかったね。"] },
+    { min: 0, heads: ["まさかのノー的中…！", "見事にすれ違った二人。", "知ってるつもりが大誤算。", "これはこれで新発見だらけ。", "逆にここまで外すのもレア。", "伸びしろは無限大。"] },
+  ];
+  const band = BANDS.find((b) => pct >= b.min) || BANDS[BANDS.length - 1];
+  const lines = [pickFrom(seed, band.heads)];
+  if (scoreA === scoreB) lines.push(`${nameA} も ${nameB} も、同じくらい相手を読めてた。`);
+  else { const more = scoreA > scoreB ? nameA : nameB, less = scoreA > scoreB ? nameB : nameA; lines.push(`どちらかというと ${more} の方が ${less} をよく分かってるみたい。`); }
+  const hits = rows.filter((r) => r.aRight || r.bRight);
+  if (hits.length) {
+    const h = hits[(seed >> 2) % hits.length];
+    if (h.aRight) lines.push(`「${h.qBq}」は ${nameA} が ${nameB} の「${h.bOwn}」をズバリ的中！`);
+    else lines.push(`「${h.qAq}」は ${nameB} が ${nameA} の「${h.aOwn}」を的中！`);
+  } else {
+    const r0 = rows[seed % rows.length];
+    lines.push(`「${r0.qAq}」など、今回はすれ違いが多めだったね。`);
+  }
+  const close = ["答え合わせ、盛り上がった？", "次は難易度を上げて再挑戦！", "外したところ、理由を聞いてみて。", "もう一回やれば、もっと分かり合えるはず。", "この調子でお互いを知っていこう。"];
+  lines.push(pickFrom(seed >> 4, close));
+  return lines;
+}
+
 // アカウント不要の無料カウンターサービス（Abacus）を利用。
 // サーバーには「整数のカウント」だけが増える。個人情報・ログ・IP等は一切送らない。
 // 通信に失敗してもアプリは止めない（ベストエフォート）。将来切り替えたくなったら下の定数を変えるだけ。
@@ -1078,6 +1148,10 @@ export default function App() {
             <div style={{ fontSize: 12, color: C.muted }}>{nameA} を的中</div>
           </div>
         </div>
+        <div className="rounded-3xl p-4 mt-5" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: C.gold, marginBottom: 6 }}>総評</div>
+          <div style={{ fontSize: 14.5, fontWeight: 700, color: C.ink, lineHeight: 1.75 }}>{quizReview(nameA, nameB, rows, scoreA, scoreB, pct).join("")}</div>
+        </div>
         <div style={{ fontSize: 13, color: C.muted, fontWeight: 700, margin: "22px 4px 10px" }}>答え合わせ</div>
         <div className="flex flex-col gap-3">
           {rows.map((r, i) => (
@@ -1230,6 +1304,10 @@ export default function App() {
         <div style={{ textAlign: "center", marginTop: 8 }}>
           <div style={{ fontSize: 40, fontWeight: 800, color: C.gold, lineHeight: 1 }}>{pct}%</div>
           <div style={{ fontSize: 13, color: C.muted, fontWeight: 700, marginTop: 2 }}>回答の一致率（{match} / {n} 問が同じ）</div>
+        </div>
+        <div className="rounded-3xl p-4 mt-5" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: C.gold, marginBottom: 6 }}>総評</div>
+          <div style={{ fontSize: 14.5, fontWeight: 700, color: C.ink, lineHeight: 1.75 }}>{compareReview(nameA, nameB, rows, pct).join("")}</div>
         </div>
         <div style={{ fontSize: 13, color: C.muted, fontWeight: 700, margin: "20px 4px 10px" }}>回答一覧（違う答えに注目！）</div>
         <div className="flex flex-col gap-3">
