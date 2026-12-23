@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes, eligibleTopics, scoreAxis2 } from "./compat";
+import { getCompatPool, scorePair, compatMark, compatLabel, compatReview, THEMES, availableThemes, groupsForThemes, eligibleTopics, scoreAdaptive } from "./compat";
 // 公開版: window.storage が無ければ localStorage で代替
 if (typeof window !== "undefined" && !window.storage) {
   window.storage = {
@@ -560,15 +560,28 @@ function Handoff({ tag, name, color, subtitle, onStart, bg, wrap }) {
 // ─── 交互回答（1問ずつ、AとBが交代で答える）────────────────
 // questions は choices を必ず持つ前提（相性診断・ふたりでどっち）。
 // onDone(ansA, ansB) を呼ぶ。相手の答えが見えないよう、担当交代ごとにタップゲートを挟む。
-function AltRound({ questions, nameA, nameB, onDone }) {
+// topics: [{kind:"single"|"adaptive", item}]。トピックごとに A→B の順で回答。
+// adaptive は A の回答に応じて B の質問が変わる（一方向）。
+function AltRound({ topics, nameA, nameB, onDone }) {
   const [i, setI] = useState(0);
   const [turn, setTurn] = useState("A"); // "A" | "B"
-  const [gate, setGate] = useState(true); // 回答前のタップゲート（相手に渡す）
-  const [ansA, setAnsA] = useState(() => questions.map(() => ""));
-  const [ansB, setAnsB] = useState(() => questions.map(() => ""));
-  const q = questions[i];
+  const [gate, setGate] = useState(true);
+  const [ansA, setAnsA] = useState(() => topics.map(() => ""));
+  const [ansB, setAnsB] = useState(() => topics.map(() => ""));
+  const t = topics[i];
   const color = turn === "A" ? C.a : C.b;
   const name = turn === "A" ? nameA : nameB;
+
+  // 現在のターンで出す質問
+  const qForTurn = () => {
+    if (t.kind === "adaptive") {
+      if (turn === "A") return t.item.qA;
+      const aIdx = Math.max(0, t.item.qA.choices.indexOf(ansA[i]));
+      return t.item.qB[aIdx];
+    }
+    return { text: t.item.q, choices: t.item.choices };
+  };
+  const q = qForTurn();
 
   const pick = (opt) => {
     if (turn === "A") {
@@ -576,7 +589,7 @@ function AltRound({ questions, nameA, nameB, onDone }) {
       setTurn("B"); setGate(true);
     } else {
       const c = [...ansB]; c[i] = opt; setAnsB(c);
-      if (i === questions.length - 1) { onDone(ansA, c); }
+      if (i === topics.length - 1) { onDone(ansA, c); }
       else { setI(i + 1); setTurn("A"); setGate(true); }
     }
   };
@@ -585,7 +598,7 @@ function AltRound({ questions, nameA, nameB, onDone }) {
     return (
       <div className="w-full" style={{ minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 13, color: C.muted, fontWeight: 800, letterSpacing: 1 }}>Q{i + 1} / {questions.length}</div>
+          <div style={{ fontSize: 13, color: C.muted, fontWeight: 800, letterSpacing: 1 }}>Q{i + 1} / {topics.length}</div>
           <div className="flex justify-center my-4">
             <div className="rounded-full flex items-center justify-center" style={{ width: 84, height: 84, background: color }}>
               <span style={{ color: "#fff", fontSize: 28, fontWeight: 800 }}>{name.slice(0, 2)}</span>
@@ -611,9 +624,9 @@ function AltRound({ questions, nameA, nameB, onDone }) {
       <div className="rounded-full px-3 py-2 mb-3 text-center" style={{ background: "#FBEFEA", color: C.a, fontSize: 13, fontWeight: 800, border: `1px solid ${C.aSoft}` }}>
         🙈 答えたら次の人に交代
       </div>
-      <Progress idx={i} total={questions.length} color={color} />
+      <Progress idx={i} total={topics.length} color={color} />
       <div className="rounded-3xl p-5 mb-4" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(51,40,58,.08)" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: C.ink, lineHeight: 1.4 }}>{q.question}</div>
+        <div style={{ fontSize: 20, fontWeight: 800, color: C.ink, lineHeight: 1.4 }}>{q.text}</div>
         <div className="mt-5">
           <label style={{ fontSize: 13, color, fontWeight: 700 }}>あなた（{name}）のこたえを選ぶ</label>
           <div className="flex flex-col gap-2 mt-2">
@@ -806,10 +819,11 @@ export default function App() {
   const [relation, setRelation] = useState("love"); // 相性診断：恋人 / 友人
   const [answerOrder, setAnswerOrder] = useState("alt"); // 回答順：alt=交互 / batch=ひとりずつ
   const [themes, setThemes] = useState(() => THEMES.map((t) => t.key).filter((k) => k !== "night")); // 相性診断のテーマ（夜の相性は既定でOFF）
-  const [cmpTopics, setCmpTopics] = useState(null); // 相性診断：出題トピック（single / axis2）
-  const [cmpQ, setCmpQ] = useState(null);    // 回答フロー用にフラット化した質問リスト
-  const [cmpA, setCmpA] = useState(null);    // Aの回答（フラット）
-  const [cmpB, setCmpB] = useState(null);    // Bの回答（フラット）
+  const [cmpTopics, setCmpTopics] = useState(null); // 相性診断：出題トピック（single / adaptive）
+  const [cmpQ, setCmpQ] = useState(null);    // Aが答える質問リスト（トピックと1:1）
+  const [cmpQB, setCmpQB] = useState(null);  // Bが答える質問リスト（Aの回答で適応的に決まる）
+  const [cmpA, setCmpA] = useState(null);    // Aの回答（トピックと1:1）
+  const [cmpB, setCmpB] = useState(null);    // Bの回答（トピックと1:1）
   const [whichQ, setWhichQ] = useState(null); // ふたりでどっち：共通の質問
   const [whichA, setWhichA] = useState(null); // Aの回答
   const [whichB, setWhichB] = useState(null); // Bの回答
@@ -893,7 +907,7 @@ export default function App() {
   };
   const goHome = () => {
     setPhase("home"); setQuestions([]); setDeck([]); setCardIdx(0); setTitleTaps(0);
-    setCmpTopics(null); setCmpQ(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
+    setCmpTopics(null); setCmpQ(null); setCmpQB(null); setCmpA(null); setCmpB(null); setWhichQ(null); setWhichA(null); setWhichB(null);
     setSpicyUnlocked(false); setLoveTaps(0); setCategory((c) => ((c === CAT_SPICY || c === CAT_WHICH) ? "なんでも" : c)); // ホームに戻ったらエッチを再び非表示
     setQA(null); setQB(null); setOwnA(null); setOwnB(null); setOptsForA(null); setOptsForB(null); setGuessA(null); setGuessB(null);
   };
@@ -910,20 +924,23 @@ export default function App() {
     const fallback = avail.filter((k) => k !== "night"); // 全部外した時でも夜の相性は既定で出さない
     const allowGroups = groupsForThemes(picked.length ? picked : fallback);
     const topics = shuffle(eligibleTopics(relation, spicyOn, allowGroups)).slice(0, COMPAT_N);
-    // 回答フロー用にフラット化（axis2 は q1/q2 の2問に展開）
-    const flat = [];
-    topics.forEach((t, ti) => {
-      if (t.kind === "axis2") {
-        flat.push({ question: t.item.q1.text, choices: t.item.q1.choices, _ti: ti, _sub: 0 });
-        flat.push({ question: t.item.q2.text, choices: t.item.q2.choices, _ti: ti, _sub: 1 });
-      } else {
-        flat.push({ question: t.item.q, choices: t.item.choices, _ti: ti, _sub: 0 });
-      }
-    });
-    setCmpTopics(topics); setCmpQ(flat);
+    // A が答える質問（トピック1つにつき1問）。adaptive は能動側(qA)。
+    const aList = topics.map((t) => (t.kind === "adaptive"
+      ? { question: t.item.qA.text, choices: t.item.qA.choices }
+      : { question: t.item.q, choices: t.item.choices }));
+    setCmpTopics(topics); setCmpQ(aList); setCmpQB(null);
     setCmpA(null); setCmpB(null);
     setPhase(answerOrder === "alt" ? "cmpAlt" : "cmpIntroA");
   };
+  // Aの回答を受けて、Bが答える質問リストを作る（adaptive は Aの選択で分岐）
+  const buildCmpBList = (topics, ansA) => topics.map((t, i) => {
+    if (t.kind === "adaptive") {
+      const aIdx = Math.max(0, t.item.qA.choices.indexOf(ansA[i]));
+      const br = t.item.qB[aIdx];
+      return { question: br.text, choices: br.choices };
+    }
+    return { question: t.item.q, choices: t.item.choices };
+  });
 
   // ── ふたりでどっちモード（「○○なのは？」に二人が回答→見立てが揃うか）──
   const startWhich = async () => {
@@ -1522,10 +1539,10 @@ export default function App() {
     );
   }
 
-  // ── 相性診断：交互回答 ──
-  if (phase === "cmpAlt" && cmpQ)
+  // ── 相性診断：交互回答（トピック単位でA→B、adaptiveはAの答えでBの質問が変わる）──
+  if (phase === "cmpAlt" && cmpTopics)
     return <div style={bg}><div style={wrap}>
-      <AltRound questions={cmpQ} nameA={nameA} nameB={nameB}
+      <AltRound topics={cmpTopics} nameA={nameA} nameB={nameB}
         onDone={(aA, aB) => { setCmpA(aA); setCmpB(aB); setPhase("cmpResults"); }} />
     </div></div>;
 
@@ -1536,42 +1553,38 @@ export default function App() {
       onStart={() => setPhase("cmpOwnA")} bg={bg} wrap={wrap} />;
   if (phase === "cmpIntroB")
     return <Handoff tag="回答タイム" name={nameB} color={C.b}
-      subtitle={<>{nameA} が回答おわり。<br />同じ質問に、自分の答えを選んでね。</>}
+      subtitle={<>{nameA} が回答おわり。<br />{nameB} 向けの質問に答えてね。</>}
       onStart={() => setPhase("cmpOwnB")} bg={bg} wrap={wrap} />;
   if (phase === "cmpOwnA" && cmpQ)
     return <div style={bg}><div style={wrap}>
       <OwnRound player={nameA} color={C.a} mode={mode} category={category} questions={cmpQ} pA={nameA} pB={nameB} allowSkip={false}
-        onDone={(finalQ, ans) => { setCmpA(ans); setPhase("cmpIntroB"); }} />
+        onDone={(finalQ, ans) => { setCmpA(ans); setCmpQB(buildCmpBList(cmpTopics, ans)); setPhase("cmpIntroB"); }} />
     </div></div>;
-  if (phase === "cmpOwnB" && cmpQ)
+  if (phase === "cmpOwnB" && cmpQB)
     return <div style={bg}><div style={wrap}>
-      <OwnRound player={nameB} color={C.b} mode={mode} category={category} questions={cmpQ} pA={nameA} pB={nameB} allowSkip={false}
+      <OwnRound player={nameB} color={C.b} mode={mode} category={category} questions={cmpQB} pA={nameA} pB={nameB} allowSkip={false}
         onDone={(finalQ, ans) => { setCmpB(ans); setPhase("cmpResults"); }} />
     </div></div>;
 
   // ── 相性診断：結果（質問ごとに◎○△＋コメント、総評）──
   if (phase === "cmpResults" && cmpTopics && cmpA && cmpB) {
-    // フラット回答をトピック単位にまとめて採点
-    let ptr = 0;
-    const rows = cmpTopics.map((t) => {
-      if (t.kind === "axis2") {
+    const rows = cmpTopics.map((t, i) => {
+      if (t.kind === "adaptive") {
         const it = t.item;
-        const a1 = cmpA[ptr], b1 = cmpB[ptr], a2 = cmpA[ptr + 1], b2 = cmpB[ptr + 1];
-        ptr += 2;
-        const xa = a1 === it.q1.choices[0], xb = a2 === it.q2.choices[0];
-        const ya = b1 === it.q1.choices[0], yb = b2 === it.q2.choices[0];
-        const r = scoreAxis2(xa, xb, ya, yb);
+        const aIdx = Math.max(0, it.qA.choices.indexOf(cmpA[i]));
+        const br = it.qB[aIdx];
+        const bIdx = Math.max(0, br.choices.indexOf(cmpB[i]));
+        const r = scoreAdaptive(it, aIdx, bIdx);
         return {
-          group: t.group, s: r.s, mark: compatMark(r.s), c: it.comments[r.key],
-          q: it.topic, axis2: true,
-          aLine: `${a1} / ${a2}`, bLine: `${b1} / ${b2}`,
+          group: t.group, s: r.s, mark: compatMark(r.s), c: r.c, q: it.topic, adaptive: true,
+          aLine: cmpA[i], bLine: cmpB[i], aQ: it.qA.text, bQ: br.text,
         };
       }
       const it = t.item;
-      const a = cmpA[ptr], b = cmpB[ptr]; ptr += 1;
+      const a = cmpA[i], b = cmpB[i];
       const ia = it.choices.indexOf(a), ib = it.choices.indexOf(b);
       const p = (ia < 0 || ib < 0) ? { s: 1, c: "" } : scorePair(it, ia, ib);
-      return { group: t.group, s: p.s, mark: compatMark(p.s), c: p.c, q: it.q, a, b, aLine: a, bLine: b };
+      return { group: t.group, s: p.s, mark: compatMark(p.s), c: p.c, q: it.q, aLine: a, bLine: b };
     });
     const n = rows.length;
     const sum = rows.reduce((a, r) => a + r.s, 0);
@@ -1603,11 +1616,17 @@ export default function App() {
               </div>
               <div className="flex items-start gap-2" style={{ marginBottom: 8 }}>
                 <span className="mt-1">{tag2(nameA, C.a, C.aSoft)}</span>
-                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.aLine || "—"}</div>
+                <div style={{ flex: 1 }}>
+                  {r.adaptive && <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 700, marginBottom: 1 }}>{r.aQ}</div>}
+                  <div style={{ fontSize: 15, fontWeight: 700 }}>{r.aLine || "—"}</div>
+                </div>
               </div>
               <div className="flex items-start gap-2" style={{ marginBottom: r.c ? 10 : 0 }}>
                 <span className="mt-1">{tag2(nameB, C.b, C.bSoft)}</span>
-                <div style={{ fontSize: 15, fontWeight: 700, flex: 1 }}>{r.bLine || "—"}</div>
+                <div style={{ flex: 1 }}>
+                  {r.adaptive && <div style={{ fontSize: 11.5, color: C.muted, fontWeight: 700, marginBottom: 1 }}>{r.bQ}</div>}
+                  <div style={{ fontSize: 15, fontWeight: 700 }}>{r.bLine || "—"}</div>
+                </div>
               </div>
               {r.c && (
                 <div className="rounded-2xl px-3 py-2" style={{ background: "#FBF7F2", fontSize: 13.5, fontWeight: 700, color: C.ink, lineHeight: 1.65 }}>{r.c}</div>
@@ -1678,7 +1697,7 @@ export default function App() {
   }
   if (phase === "whichAlt" && whichQ)
     return <div style={bg}><div style={wrap}>
-      <AltRound questions={whichQ} nameA={nameA} nameB={nameB}
+      <AltRound topics={whichQ.map((q) => ({ kind: "single", item: { q: q.question, choices: q.choices } }))} nameA={nameA} nameB={nameB}
         onDone={(aA, aB) => { setWhichA(aA); setWhichB(aB); setPhase("whichResults"); }} />
     </div></div>;
   if (phase === "whichIntroA")
